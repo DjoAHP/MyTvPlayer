@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Lecteur TV</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="tv">
+  <video id="video" controls playsinline></video>
+
+  <div id="accueil" class="centre">
+    <h1>Lecteur TV</h1>
+    <p id="statut">En attente d'un lien…</p>
+    <p class="petit">Code : <strong id="codeAffiche"></strong> <button id="changerCode" class="lien">changer</button></p>
+    <p class="petit">Colle le lien depuis ton PC sur la page <strong>/remote.html</strong></p>
+  </div>
+
+  <button id="lire" class="gros cache">▶ Appuie sur OK pour lire</button>
+  <div id="erreur" class="erreur cache" role="alert" aria-live="assertive"></div>
+
+  <script src="player.js"></script>
+</body>
+</html>
