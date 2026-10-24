@@ -26,6 +26,26 @@
   <button id="lire" class="gros cache">▶ Appuie sur OK pour lire</button>
   <div id="erreur" class="erreur cache" role="alert" aria-live="assertive"></div>
 
+  <!-- Overlay contrôles TV -->
+  <div id="controles" class="controles cache" role="region" aria-label="Contrôles de lecture">
+    <div class="controles-ligne">
+      <button class="ctrl-btn" data-action="rewind30" aria-label="Reculer 30s">◀◀ -30s</button>
+      <button class="ctrl-btn" data-action="rewind10" aria-label="Reculer 10s">◀ -10s</button>
+      <button class="ctrl-btn ctrl-play" data-action="playpause" aria-label="Lecture/Pause">⏯</button>
+      <button class="ctrl-btn" data-action="forward10" aria-label="Avancer 10s">+10s ▶</button>
+      <button class="ctrl-btn" data-action="forward30" aria-label="Avancer 30s">+30s ▶▶</button>
+      <button class="ctrl-btn" data-action="fullscreen" aria-label="Plein écran">⛶</button>
+    </div>
+    <div class="controles-progression">
+      <span id="tempsActuel" class="temps">00:00</span>
+      <div class="barre-progression" role="slider" aria-label="Progression" tabindex="0">
+        <div id="progressionRemplie" class="progression-remplie"></div>
+        <div id="progressionCurseur" class="progression-curseur"></div>
+      </div>
+      <span id="tempsTotal" class="temps">00:00</span>
+    </div>
+  </div>
+
   <script src="player.js"></script>
 </body>
 </html>

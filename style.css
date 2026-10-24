@@ -94,6 +94,115 @@ body.tv #lire {
   z-index: 20;
 }
 
+/* ----- Overlay contrôles TV ----- */
+.controles {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 24px 24px;
+  background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.9) 100%);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.controles.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.controles-ligne {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.ctrl-btn {
+  font-size: 1.4rem;
+  padding: 16px 24px;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  background: rgba(30, 30, 40, 0.95);
+  color: #fff;
+  cursor: pointer;
+  min-width: 110px;
+  transition: transform 0.1s, background 0.1s, border-color 0.1s;
+}
+.ctrl-btn:hover, .ctrl-btn:focus, .ctrl-btn.focus-tv {
+  background: #3b82f6;
+  border-color: #fff;
+  transform: scale(1.05);
+  outline: none;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 6px #3b82f6;
+}
+.ctrl-btn:active {
+  transform: scale(0.98);
+}
+.ctrl-play {
+  font-size: 2rem;
+  min-width: 90px;
+}
+
+.controles-progression {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.temps {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 55px;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.barre-progression {
+  flex: 1;
+  height: 8px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+  position: relative;
+  cursor: pointer;
+}
+.barre-progression:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 6px #3b82f6;
+  border-radius: 6px;
+}
+
+.progression-remplie {
+  height: 100%;
+  background: #3b82f6;
+  border-radius: 4px;
+  width: 0%;
+  transition: width 0.1s linear;
+}
+
+.progression-curseur {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background: #3b82f6;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.1s;
+  pointer-events: none;
+}
+.barre-progression:hover .progression-curseur,
+.barre-progression:focus .progression-curseur {
+  opacity: 1;
+}
+
 /* ----- Page télécommande ----- */
 .carte {
   max-width: 640px;

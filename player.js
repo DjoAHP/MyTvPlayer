@@ -5,6 +5,12 @@ const statut = document.getElementById("statut");
 const boutonLire = document.getElementById("lire");
 const boiteErreur = document.getElementById("erreur");
 const codeAffiche = document.getElementById("codeAffiche");
+const controles = document.getElementById("controles");
+const tempsActuel = document.getElementById("tempsActuel");
+const tempsTotal = document.getElementById("tempsTotal");
+const progressionRemplie = document.getElementById("progressionRemplie");
+const progressionCurseur = document.getElementById("progressionCurseur");
+const barreProgression = document.querySelector(".barre-progression");
 
 // Codes interdits côté client (même liste que serveur)
 const FORBIDDEN_CODES = new Set([
@@ -86,6 +92,201 @@ boutonLire.addEventListener("click", async () => {
   }
 });
 
+// ----- Overlay contrôles TV -----
+let controlesTimeout = null;
+const CONTROLES_DELAI = 3000; // 3s avant masquage
+
+function afficherControles() {
+  controles.classList.add("visible");
+  clearTimeout(controlesTimeout);
+  controlesTimeout = setTimeout(cacherControles, CONTROLES_DELAI);
+}
+
+function cacherControles() {
+  controles.classList.remove("visible");
+}
+
+function majProgression() {
+  if (!video.duration) return;
+  const pct = (video.currentTime / video.duration) * 100;
+  progressionRemplie.style.width = pct + "%";
+  progressionCurseur.style.left = pct + "%";
+  tempsActuel.textContent = formaterTemps(video.currentTime);
+  tempsTotal.textContent = formaterTemps(video.duration);
+}
+
+function formaterTemps(sec) {
+  if (!isFinite(sec)) return "00:00";
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  return (h > 0 ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(s).padStart(2, "0");
+}
+
+// Événements vidéo pour progression
+video.addEventListener("timeupdate", majProgression);
+video.addEventListener("loadedmetadata", majProgression);
+
+// Clic sur la barre de progression
+barreProgression.addEventListener("click", (e) => {
+  const rect = barreProgression.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  video.currentTime = pct * video.duration;
+  afficherControles();
+});
+
+// Navigation clavier sur la barre de progression
+barreProgression.addEventListener("keydown", (e) => {
+  if (!video.duration) return;
+  const step = video.duration * 0.01; // 1%
+  if (e.key === "ArrowRight") {
+    e.preventDefault();
+    video.currentTime = Math.min(video.duration, video.currentTime + step);
+    afficherControles();
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    video.currentTime = Math.max(0, video.currentTime - step);
+    afficherControles();
+  }
+});
+
+// Boutons de l'overlay
+controles.querySelectorAll(".ctrl-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const action = btn.dataset.action;
+    executerAction(action);
+    afficherControles();
+  });
+});
+
+function executerAction(action) {
+  switch (action) {
+    case "rewind30":
+      video.currentTime = Math.max(0, video.currentTime - 30);
+      break;
+    case "rewind10":
+      video.currentTime = Math.max(0, video.currentTime - 10);
+      break;
+    case "forward10":
+      video.currentTime = Math.min(video.duration, video.currentTime + 10);
+      break;
+    case "forward30":
+      video.currentTime = Math.min(video.duration, video.currentTime + 30);
+      break;
+    case "playpause":
+      if (video.paused) video.play(); else video.pause();
+      break;
+    case "fullscreen":
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if (video.requestFullscreen) {
+        video.requestFullscreen();
+      }
+      break;
+  }
+}
+
+// Mise à jour icône play/pause
+video.addEventListener("play", () => {
+  const btnPlay = controles.querySelector('[data-action="playpause"]');
+  btnPlay.textContent = "⏸";
+  btnPlay.setAttribute("aria-label", "Pause");
+  afficherControles();
+});
+video.addEventListener("pause", () => {
+  const btnPlay = controles.querySelector('[data-action="playpause"]');
+  btnPlay.textContent = "▶";
+  btnPlay.setAttribute("aria-label", "Lecture");
+});
+video.addEventListener("ended", () => {
+  const btnPlay = controles.querySelector('[data-action="playpause"]');
+  btnPlay.textContent = "↻";
+  btnPlay.setAttribute("aria-label", "Rejouer");
+});
+
+// Afficher contrôles au survol/mouvement sur la vidéo
+video.addEventListener("mousemove", afficherControles);
+video.addEventListener("touchstart", afficherControles);
+
+// ----- Télécommande Fire TV (touches directionnelles) -----
+document.addEventListener("keydown", (e) => {
+  if (!video.classList.contains("actif")) return;
+  
+  // Navigation dans l'overlay si visible
+  if (controles.classList.contains("visible")) {
+    const focusableBtns = Array.from(controles.querySelectorAll(".ctrl-btn"));
+    const idx = focusableBtns.indexOf(document.activeElement);
+    
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      if (idx >= 0 && idx < focusableBtns.length - 1) {
+        focusableBtns[idx + 1].focus();
+      } else if (idx === -1) {
+        focusableBtns[0].focus();
+      }
+      afficherControles();
+      return;
+    }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (idx > 0) {
+        focusableBtns[idx - 1].focus();
+      } else if (idx === -1) {
+        focusableBtns[focusableBtns.length - 1].focus();
+      }
+      afficherControles();
+      return;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      if (document.activeElement.matches(".ctrl-btn")) {
+        e.preventDefault();
+        document.activeElement.click();
+        return;
+      }
+    }
+    if (e.key === "Escape") {
+      cacherControles();
+      return;
+    }
+  }
+  
+  // Contrôles directs (quand overlay pas visible ou pas focus sur bouton)
+  switch (e.key) {
+    case "ArrowRight":
+      video.currentTime = Math.min(video.duration, video.currentTime + 10);
+      afficherControles();
+      break;
+    case "ArrowLeft":
+      video.currentTime = Math.max(0, video.currentTime - 10);
+      afficherControles();
+      break;
+    case "ArrowUp":
+      e.preventDefault();
+      try {
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+        } else if (video.requestFullscreen) {
+          video.requestFullscreen();
+        }
+      } catch (err) {
+        console.warn("Fullscreen échoué:", err);
+      }
+      afficherControles();
+      break;
+    case "Enter":
+    case " ":
+      if (document.activeElement === boutonLire) return;
+      e.preventDefault();
+      if (video.paused) video.play(); else video.pause();
+      afficherControles();
+      break;
+  }
+});
+
 // Gestion erreurs vidéo détaillée
 video.addEventListener("error", () => {
   const err = video.error;
@@ -111,6 +312,7 @@ video.addEventListener("error", () => {
   video.classList.remove("actif");
   accueil.classList.remove("cache");
   boutonLire.classList.add("cache");
+  cacherControles();
 });
 
 // Polling avec retry exponentiel (max 3 essais)
@@ -152,40 +354,6 @@ async function verifier() {
 
 // Démarrage
 verifier();
-
-// ----- Télécommande Fire TV (touches directionnelles) -----
-document.addEventListener("keydown", (e) => {
-  if (!video.classList.contains("actif")) return;
-  switch (e.key) {
-    case "ArrowRight":
-      video.currentTime = Math.min(video.duration, video.currentTime + 10);
-      break;
-    case "ArrowLeft":
-      video.currentTime = Math.max(0, video.currentTime - 10);
-      break;
-    case "ArrowUp":
-      e.preventDefault(); // Évite scroll page
-      try {
-        if (document.fullscreenElement) {
-          document.exitFullscreen();
-        } else if (document.documentElement.requestFullscreen) {
-          // Sur Silk, requestFullscreen sur document.documentElement marche mieux que sur <video>
-          document.documentElement.requestFullscreen();
-        } else if (video.requestFullscreen) {
-          video.requestFullscreen();
-        }
-      } catch (err) {
-        console.warn("Fullscreen échoué:", err);
-      }
-      break;
-    case "Enter":
-    case " ":
-      if (document.activeElement === boutonLire) return;
-      e.preventDefault();
-      if (video.paused) video.play(); else video.pause();
-      break;
-  }
-});
 
 // Navigation focus entre éléments (TV) : ArrowUp/Down sur l'écran d'accueil
 document.addEventListener("keydown", (e) => {
