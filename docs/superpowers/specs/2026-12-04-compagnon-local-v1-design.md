@@ -50,6 +50,15 @@ L'application Netlify existante reste **inchangée** et continue de servir le sc
 - **Aucune modification** des fichiers existants (`index.html`, `player.js`, `remote.html`,
   `remote.js`, `netlify/functions/lien.mjs`, `sw.js`), sauf la documentation.
 
+### Décision : brique ADB
+
+Deux candidats ont été évalués : la librairie pure-JavaScript `@yume-chan/adb` (Tango ADB) et
+l'outil officiel `adb`. Retenu : **l'outil officiel**, car il est éprouvé, documenté par
+Google, gère nativement l'appairage Android 11+ (`adb pair`) et la connexion directe
+(`adb connect`), et c'est ce qu'utilisent tous les guides Fire TV. Pour supprimer la
+contrainte d'installation, le compagnon **télécharge automatiquement** Platform Tools dans
+`companion/bin/` (zip officiel `platform-tools-latest-windows.zip`).
+
 ### Approches écartées
 
 | Approche | Raison du rejet pour la V1 |
@@ -84,11 +93,15 @@ L'application Netlify existante reste **inchangée** et continue de servir le sc
 
 ```
 companion/
-├── package.json          # deps: express, @yume-chan/adb (noms exacts vérifiés à l'implémentation)
+├── package.json          # deps: express (aucune dépendance ADB native)
 ├── server.js             # bootstrap HTTP + montage des routes
+├── scripts/
+│   └── get-adb.mjs       # télécharge Android Platform Tools dans companion/bin (1re fois)
+├── bin/                  # adb.exe auto-téléchargé (gitignoré)
 ├── lib/
-│   ├── config.js         # lecture/écriture de config.json (token, IP TV, dossier média, clés ADB)
-│   ├── adb.js            # appairage, connexion, inputText, sendKey, openUrl
+│   ├── config.js         # lecture/écriture de config.json (token, IP TV, dossier média)
+│   ├── adb-locate.js     # localise adb : config → PATH → companion/bin
+│   ├── adb.js            # appairage, connexion, inputText, sendKey, openUrl (via adb officiel)
 │   ├── media.js          # scan du dossier média + service des fichiers avec Range
 │   ├── escape.js         # échappement du texte destiné à `input text`
 │   └── auth.js           # génération et vérification du token (temps constant)
@@ -177,7 +190,7 @@ Toute tentative hors dossier renvoie `403`.
   réseau local), jamais exposé publiquement. Aucun tunnel dans la V1.
 - **Validation stricte des entrées** : URL (`https?://` requis), chemins (confinement),
   touches (liste blanche), texte (longueur bornée).
-- `.gitignore` : ajouter `companion/config.json`, `companion/node_modules/`.
+- `.gitignore` : ajouter `companion/config.json`, `companion/node_modules/`, `companion/bin/`.
 
 ---
 
@@ -223,7 +236,8 @@ npm install
 ```
 
 Ensuite : double-clic sur `start.bat`, ou `npm start`. Le terminal affiche l'URL à ouvrir
-(`http://IP_PC:8090/?token=XXXX`).
+(`http://IP_PC:8090/?token=XXXX`). Au tout premier lancement, le compagnon télécharge `adb`
+dans `companion/bin/` (une seule fois, ~15 Mo).
 
 ---
 
@@ -242,7 +256,7 @@ Ensuite : double-clic sur `start.bat`, ou `npm start`. Le terminal affiche l'URL
 | Risque | Mitigation |
 |---|---|
 | Appairage ADB variable selon la version de Fire OS (Cube 2 = Fire OS 7 ; Cube 3 = Fire OS 8) | Supporter les deux : appairage sans fil (Android 11+) et connexion directe `:5555`, avec repli |
-| Forte dépendance à `@yume-chan/adb` (API mouvante) | Isoler dans `lib/adb.js`, valider les noms de paquets à l'implémentation via Context7 |
+| Forte dépendance à `@yume-chan/adb` (API mouvante) | Écarté : on utilise l'outil officiel `adb` (voir §2), isolé dans `lib/adb.js` |
 | `input text` limité sur l'Unicode | Documenter la limite, contourner via « Ouvrir une URL » |
 | IP de la TV changeante (DHCP) | Mémoriser l'adresse, prévoir une réservation DHCP côté box ; reconnexion manuelle possible |
 | Sécurité du serveur LAN | Token obligatoire, confinement des chemins, liste blanche des touches |
