@@ -34,3 +34,8 @@ coverage/
 # Build outputs (none for this project, but just in case)
 dist/
 build/
+
+# Compagnon
+companion/node_modules/
+companion/config.json
+companion/bin/
