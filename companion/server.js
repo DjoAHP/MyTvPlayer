@@ -1,0 +1,254 @@
+import express from "express";
+import { networkInterfaces } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chargerConfig, sauverConfig, CHEMIN_CONFIG_PAR_DEFAUT } from "./lib/config.js";
+import { verifierToken } from "./lib/auth.js";
+import { trouverAdb } from "./lib/adb-locate.js";
+import { creerClientAdb } from "./lib/adb.js";
+import { listerVideos, encoderId, resoudreCheminSur } from "./lib/media.js";
+
+const ICI = dirname(fileURLToPath(import.meta.url));
+
+// Liste blanche des touches (code -> keyevent Android).
+export const TOUCHES = new Map([
+  ["BACK", 4], ["HOME", 3], ["ENTER", 66],
+  ["DPAD_UP", 19], ["DPAD_DOWN", 20], ["DPAD_LEFT", 21], ["DPAD_RIGHT", 22], ["DPAD_CENTER", 23],
+  ["DEL", 67], ["MENU", 82], ["MEDIA_PLAY_PAUSE", 85],
+  ["MEDIA_REWIND", 89], ["MEDIA_FORWARD", 90], ["VOLUME_UP", 24], ["VOLUME_DOWN", 25],
+]);
+
+export function ipLocale() {
+  const nets = networkInterfaces();
+  for (const nom of Object.keys(nets)) {
+    for (const net of nets[nom] || []) {
+      if (net.family === "IPv4" && !net.internal) return net.address;
+    }
+  }
+  return "127.0.0.1";
+}
+
+export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clientAdb = null, sauver = sauverConfig }) {
+  const app = express();
+  const session = { serial: config.tv.serial || null, connecte: false };
+
+  app.use(express.json({ limit: "64kb" }));
+  app.use(express.static(join(ICI, "public")));
+
+  function auth(req, res, next) {
+    const entete = req.get("authorization") || "";
+    const fourni = entete.replace(/^Bearer\s+/i, "") || String(req.query.token || "");
+    if (!verifierToken(config.token, fourni)) {
+      return res.status(401).json({ error: "Token invalide" });
+    }
+    next();
+  }
+
+  // Renvoie le client ADB si adb est présent, sinon répond avec une erreur.
+  // (Pas de vérification de connexion : utilisé par /api/connect et /api/pair,
+  // qui doivent pouvoir s'exécuter AVANT que la TV ne soit connectée.)
+  function exigerAdb(res) {
+    if (!clientAdb) {
+      res.status(503).json({ error: "adb introuvable. Lance `npm run get-adb`." });
+      return null;
+    }
+    return clientAdb;
+  }
+
+  // Renvoie le client ADB si la TV est prête, sinon répond avec une erreur.
+  function exigerClient(res) {
+    const client = exigerAdb(res);
+    if (!client) return null;
+    if (!session.serial) {
+      res.status(409).json({ error: "TV non connectée. Connecte d'abord la TV." });
+      return null;
+    }
+    return client;
+  }
+
+  app.get("/api/status", auth, (req, res) => {
+    res.json({
+      connected: session.connecte && Boolean(session.serial),
+      serial: session.serial,
+      tvAddress: config.tv.address,
+      mediaDir: config.mediaDir,
+      adbFound: Boolean(clientAdb),
+    });
+  });
+
+  app.post("/api/connect", auth, async (req, res) => {
+    const client = exigerAdb(res);
+    if (!client) return;
+    const adresse = String(req.body.address || config.tv.address || "").trim();
+    if (!adresse) return res.status(400).json({ error: "Adresse de la TV requise." });
+    try {
+      await client.connect(adresse);
+      const devices = await client.devices();
+      const cible =
+        devices.find((d) => d.serial === adresse && d.state === "device") ||
+        devices.find((d) => d.state === "device");
+      if (!cible) {
+        return res.status(502).json({ error: "TV non autorisée. Accepte « Autoriser le débogage » sur la TV." });
+      }
+      session.serial = cible.serial;
+      session.connecte = true;
+      config.tv.address = adresse.split(":")[0];
+      config.tv.serial = cible.serial;
+      sauver(config, cheminConfig);
+      res.json({ ok: true, serial: cible.serial });
+    } catch (e) {
+      res.status(502).json({ error: "Échec de connexion : " + e.message });
+    }
+  });
+
+  app.post("/api/pair", auth, async (req, res) => {
+    const client = exigerAdb(res);
+    if (!client) return;
+    const adresse = String(req.body.address || "").trim();
+    const pairingPort = String(req.body.pairingPort || "").trim();
+    const code = String(req.body.code || "").trim();
+    const connectPort = String(req.body.connectPort || config.tv.connectPort || 5555);
+    if (!adresse || !pairingPort || !code) {
+      return res.status(400).json({ error: "adresse, pairingPort et code requis." });
+    }
+    try {
+      await client.pair(`${adresse}:${pairingPort}`, code);
+      await client.connect(`${adresse}:${connectPort}`);
+      const devices = await client.devices();
+      const cible = devices.find((d) => d.serial.startsWith(adresse) && d.state === "device");
+      session.serial = cible ? cible.serial : `${adresse}:${connectPort}`;
+      session.connecte = true;
+      config.tv.address = adresse;
+      config.tv.connectPort = Number(connectPort);
+      config.tv.serial = session.serial;
+      sauver(config, cheminConfig);
+      res.json({ ok: true, serial: session.serial });
+    } catch (e) {
+      res.status(502).json({ error: "Échec de l'appairage : " + e.message });
+    }
+  });
+
+  app.post("/api/type", auth, async (req, res) => {
+    const client = exigerClient(res);
+    if (!client) return;
+    const texte = String(req.body.text ?? "");
+    if (texte.length === 0) return res.status(400).json({ error: "Texte vide." });
+    if (texte.length > 500) return res.status(400).json({ error: "Texte trop long (500 max)." });
+    try {
+      await client.type(session.serial, texte);
+      res.json({ ok: true });
+    } catch (e) {
+      res.status(502).json({ error: "Échec d'écriture : " + e.message });
+    }
+  });
+
+  app.post("/api/key", auth, async (req, res) => {
+    const client = exigerClient(res);
+    if (!client) return;
+    const nom = String(req.body.key || "").toUpperCase();
+    const code = TOUCHES.get(nom);
+    if (!code) return res.status(400).json({ error: "Touche inconnue." });
+    try {
+      await client.key(session.serial, code);
+      res.json({ ok: true });
+    } catch (e) {
+      res.status(502).json({ error: "Échec touche : " + e.message });
+    }
+  });
+
+  app.post("/api/open", auth, async (req, res) => {
+    const client = exigerClient(res);
+    if (!client) return;
+    const url = String(req.body.url || "").trim();
+    if (!/^https?:\/\/\S+$/i.test(url)) return res.status(400).json({ error: "URL http(s) requise." });
+    try {
+      await client.openUrl(session.serial, url);
+      res.json({ ok: true });
+    } catch (e) {
+      res.status(502).json({ error: "Échec ouverture : " + e.message });
+    }
+  });
+
+  app.get("/api/files", auth, (req, res) => {
+    try {
+      res.json({ dir: config.mediaDir, fichiers: listerVideos(config.mediaDir) });
+    } catch (e) {
+      res.status(500).json({ error: "Lecture du dossier impossible : " + e.message });
+    }
+  });
+
+  app.post("/api/play", auth, async (req, res) => {
+    const client = exigerClient(res);
+    if (!client) return;
+    const fichier = String(req.body.file || "");
+    if (!fichier) return res.status(400).json({ error: "Fichier requis." });
+    try {
+      const id = encoderId(fichier);
+      const url = `http://${ipLocale()}:${config.port}/play/${id}?token=${encodeURIComponent(config.token)}`;
+      await client.openUrl(session.serial, url);
+      res.json({ ok: true, url });
+    } catch (e) {
+      res.status(502).json({ error: "Échec lecture : " + e.message });
+    }
+  });
+
+  // Page lecteur ouverte sur la TV. Le token est repris pour construire l'URL du média.
+  app.get("/play/:id", (req, res) => {
+    const token = String(req.query.token || "");
+    const id = String(req.params.id);
+    res.type("html").send(
+      `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture</title>
+<style>html,body{margin:0;height:100%;background:#000}video{width:100%;height:100%;object-fit:contain}</style>
+</head><body><video controls autoplay playsinline src="/media/${id}?token=${encodeURIComponent(token)}"></video></body></html>`
+    );
+  });
+
+  app.get("/media/:id", auth, (req, res) => {
+    try {
+      const chemin = resoudreCheminSur(config.mediaDir, req.params.id);
+      res.sendFile(chemin, { headers: { "Cache-Control": "no-store" } });
+    } catch (e) {
+      if (e.message === "HORS_DOSSIER") return res.status(403).json({ error: "Fichier hors dossier." });
+      res.status(404).json({ error: "Fichier introuvable." });
+    }
+  });
+
+  return { app, session };
+}
+
+export function demarrer() {
+  const cheminConfig = process.env.COMPANION_CONFIG || CHEMIN_CONFIG_PAR_DEFAUT;
+  const config = chargerConfig(cheminConfig);
+  if (process.env.COMPANION_PORT) config.port = Number(process.env.COMPANION_PORT);
+
+  const cheminAdb = trouverAdb({ adbPath: config.adbPath });
+  const clientAdb = cheminAdb ? creerClientAdb(cheminAdb) : null;
+  const { app, session } = creerApp({ config, cheminConfig, clientAdb });
+
+  app.listen(config.port, "0.0.0.0", async () => {
+    console.log("Compagnon Lecteur TV démarré.");
+    if (!cheminAdb) console.log("adb introuvable — lance `npm run get-adb`.");
+    console.log(`Ouvre : http://${ipLocale()}:${config.port}/?token=${config.token}`);
+    if (clientAdb && config.tv.address) {
+      try {
+        await clientAdb.connect(config.tv.serial || `${config.tv.address}:${config.tv.connectPort}`);
+        const devices = await clientAdb.devices();
+        const cible = devices.find((d) => d.state === "device");
+        if (cible) {
+          session.serial = cible.serial;
+          session.connecte = true;
+          console.log(`TV connectée : ${cible.serial}`);
+        }
+      } catch (e) {
+        console.log("Reconnexion TV échouée : " + e.message);
+      }
+    }
+  });
+}
+
+// Démarrage uniquement si exécuté directement (`node server.js`).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  demarrer();
+}
