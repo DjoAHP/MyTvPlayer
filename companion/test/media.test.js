@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, basename } from "node:path";
 import { listerVideos, encoderId, decoderId, resoudreCheminSur } from "../lib/media.js";
 
 let dossier;
@@ -43,5 +43,24 @@ describe("resoudreCheminSur", () => {
   it("refuse la traversée de répertoire", () => {
     const id = encoderId("../../secret.txt");
     expect(() => resoudreCheminSur(dossier, id)).toThrow("HORS_DOSSIER");
+  });
+
+  it("refuse un chemin absolu", () => {
+    // Sur Linux : /etc/passwd ; sur Windows : C:\etc\passwd — dans les deux cas hors dossier.
+    const id = encoderId("/etc/passwd");
+    expect(() => resoudreCheminSur(dossier, id)).toThrow("HORS_DOSSIER");
+  });
+
+  it("refuse un dossier voisin partageant le même préfixe que la base", () => {
+    // Piège classique : base = /tmp/companion-media-XXX, voisin = /tmp/companion-media-XXX-evil.
+    // Sans le garde-fou « base + sep », startsWith(base) laisserait passer le voisin.
+    const voisin = dossier + "-evil";
+    const id = encoderId(`../${basename(voisin)}/secret.txt`);
+    expect(() => resoudreCheminSur(dossier, id)).toThrow("HORS_DOSSIER");
+  });
+
+  it("autorise un chemin interne normalisé qui reste dans le dossier", () => {
+    const id = encoderId("sous-dossier/../film.mp4");
+    expect(resoudreCheminSur(dossier, id)).toBe(join(dossier, "film.mp4"));
   });
 });
