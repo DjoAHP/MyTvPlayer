@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #0b0b0f;
+  color: #f2f2f2;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.carte { max-width: 720px; margin: 0 auto; padding: 20px 14px 60px; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.1rem; margin: 0 0 10px; }
+.cache { display: none !important; }
+.statut { padding: 10px 14px; border-radius: 10px; background: #16161d; }
+.statut.ok { color: #4ade80; }
+.statut.ko { color: #f87171; }
+.bloc { background: #12121a; border: 1px solid #23232f; border-radius: 14px; padding: 16px; margin-top: 16px; }
+label { display: block; margin-bottom: 6px; opacity: .85; }
+input, textarea {
+  width: 100%; padding: 12px; font-size: 1rem; background: #0b0b12;
+  color: #f2f2f2; border: 1px solid #333; border-radius: 10px; font-family: inherit;
+}
+.ligne { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.ligne input { flex: 1; min-width: 140px; }
+.sous-bloc { margin-top: 12px; border-top: 1px dashed #333; padding-top: 12px; }
+button { font-size: 1rem; padding: 12px 16px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
+.primaire { background: #3b82f6; color: #fff; }
+.secondaire { background: #27272f; color: #fff; }
+button:focus-visible { outline: none; border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+.pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pave button { background: #1d1d27; color: #fff; }
+.fichiers { list-style: none; padding: 0; margin: 12px 0 0; }
+.fichiers li { margin-bottom: 8px; }
+.fichiers button { width: 100%; text-align: left; background: #1d1d27; color: #fff; }
+.petit { font-size: .85rem; opacity: .7; }
+.message { margin-top: 16px; min-height: 1.5em; }
+.message.ok { color: #4ade80; }
+.message.ko { color: #f87171; }

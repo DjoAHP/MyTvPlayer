@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Compagnon TV</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main class="carte">
+    <h1>Compagnon TV</h1>
+    <p id="statut" class="statut">Chargement…</p>
+
+    <section class="bloc" id="bloc-connexion">
+      <h2>Connexion à la TV</h2>
+      <label for="adresse">Adresse IP de la Fire TV</label>
+      <input id="adresse" type="text" inputmode="decimal" placeholder="192.168.1.42">
+      <div class="ligne">
+        <button id="connecter" class="primaire">Connecter (port 5555)</button>
+        <button id="ouvrir-plan" class="secondaire">Appairer (sans fil)</button>
+      </div>
+      <div id="bloc-plan" class="sous-bloc cache">
+        <p class="petit">Sur la TV : Options développeur → Débogage sans fil → « Appairer avec un code ».</p>
+        <div class="ligne">
+          <input id="pairPort" type="text" inputmode="numeric" placeholder="port d'appairage">
+          <input id="pairCode" type="text" placeholder="code à 6 chiffres">
+        </div>
+        <button id="appairer" class="primaire">Appairer + connecter</button>
+      </div>
+    </section>
+
+    <section class="bloc">
+      <h2>Clavier</h2>
+      <textarea id="texte" rows="2" placeholder="Écris ici, puis clique sur Envoyer…"></textarea>
+      <div class="ligne">
+        <button id="envoyer-texte" class="primaire">Envoyer le texte</button>
+        <button id="backspace" class="secondaire">⌫ Retour arrière</button>
+      </div>
+    </section>
+
+    <section class="bloc">
+      <h2>Touches de la TV</h2>
+      <div class="pave">
+        <button data-key="HOME">⌂ Accueil</button>
+        <button data-key="BACK">↩ Retour</button>
+        <button data-key="ENTER">⏎ OK</button>
+        <button data-key="DPAD_UP">▲</button>
+        <button data-key="DPAD_LEFT">◀</button>
+        <button data-key="DPAD_CENTER">OK</button>
+        <button data-key="DPAD_RIGHT">▶</button>
+        <button data-key="DPAD_DOWN">▼</button>
+        <button data-key="MEDIA_REWIND">◀◀</button>
+        <button data-key="MEDIA_PLAY_PAUSE">⏯</button>
+        <button data-key="MEDIA_FORWARD">▶▶</button>
+        <button data-key="VOLUME_DOWN">🔉</button>
+        <button data-key="VOLUME_UP">🔊</button>
+      </div>
+    </section>
+
+    <section class="bloc">
+      <h2>Ouvrir une URL sur la TV</h2>
+      <div class="ligne">
+        <input id="url" type="text" placeholder="https://exemple.com/video.mp4">
+        <button id="ouvrir-url" class="primaire">Ouvrir</button>
+      </div>
+    </section>
+
+    <section class="bloc">
+      <h2>Fichiers locaux</h2>
+      <p id="dossier" class="petit"></p>
+      <button id="rafraichir" class="secondaire">Rafraîchir la liste</button>
+      <ul id="fichiers" class="fichiers"></ul>
+    </section>
+
+    <p id="message" class="message" aria-live="polite"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
