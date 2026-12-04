@@ -41,3 +41,9 @@ npx netlify deploy --prod
 - Un lien expiré donne une erreur : renvoyer un lien frais.
 - Les liens `.m3u8` (HLS) ne sont pas gérés dans cette version.
 - Le code sert de « mot de passe » : choisis-en un pas trop évident.
+
+## Compagnon local (optionnel, réseau maison)
+
+Un serveur local (`companion/`) permet de piloter la TV en ADB (clavier distant, touches,
+ouverture d'URL) et de lire tes fichiers vidéo locaux. Voir `companion/README.md`.
+L'application Netlify ci-dessus reste utilisable pour envoyer un lien depuis l'extérieur.
