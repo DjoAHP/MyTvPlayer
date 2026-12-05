@@ -54,3 +54,14 @@ export function resoudreCheminSur(baseDir, id) {
   }
   return absolu;
 }
+
+// Compte les vidéos directement dans un dossier (profondeur 1).
+export function compterVideos(dossier) {
+  try {
+    return readdirSync(dossier, { withFileTypes: true })
+      .filter((e) => e.isFile() && EXTENSIONS_VIDEO.has(extname(e.name).toLowerCase()))
+      .length;
+  } catch {
+    return 0;
+  }
+}

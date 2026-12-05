@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, basename } from "node:path";
-import { listerVideos, encoderId, decoderId, resoudreCheminSur } from "../lib/media.js";
+import { listerVideos, encoderId, decoderId, resoudreCheminSur, compterVideos } from "../lib/media.js";
 
 let dossier;
 
@@ -62,5 +62,19 @@ describe("resoudreCheminSur", () => {
   it("autorise un chemin interne normalisé qui reste dans le dossier", () => {
     const id = encoderId("sous-dossier/../film.mp4");
     expect(resoudreCheminSur(dossier, id)).toBe(join(dossier, "film.mp4"));
+  });
+});
+
+describe("compterVideos", () => {
+  it("compte les vidéos à la racine du dossier (profondeur 1)", () => {
+    writeFileSync(join(dossier, "a.mp4"), "x");
+    writeFileSync(join(dossier, "b.mkv"), "x");
+    writeFileSync(join(dossier, "c.txt"), "x");
+    mkdirSync(join(dossier, "sub"));
+    writeFileSync(join(dossier, "sub", "d.mp4"), "x");
+    expect(compterVideos(dossier)).toBe(2);
+  });
+  it("renvoie 0 pour un dossier absent", () => {
+    expect(compterVideos(join(dossier, "absent"))).toBe(0);
   });
 });
