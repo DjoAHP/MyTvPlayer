@@ -1,6 +1,6 @@
 {
   "name": "mytvplayer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Compagnon local : pilote la Fire TV en ADB et lit les vidéos du PC.",
   "main": "server.js",
   "directories": {
