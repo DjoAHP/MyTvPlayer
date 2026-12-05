@@ -4,7 +4,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pipeline } from "node:stream/promises";
-import { spawnSync } from "node:child_process";
+import { extraireZip } from "../lib/extraire.js";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const BIN = join(ICI, "..", "bin");
@@ -22,9 +22,9 @@ async function telecharger(url, vers) {
 }
 
 function extraire(zip, dest) {
-  // `tar` est présent sur Windows 10+, Linux et macOS et lit les .zip.
-  const r = spawnSync("tar", ["-xf", zip, "-C", dest], { stdio: "inherit" });
-  if (r.status !== 0) throw new Error("Extraction échouée (tar).");
+  // Délégué à lib/extraire.js : choisit le `tar` de Windows (bsdtar), qui lit
+  // les .zip, quel que soit l'ordre du PATH.
+  extraireZip(zip, dest);
 }
 
 async function main() {
