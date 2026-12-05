@@ -20,6 +20,7 @@ function creerFakeAdb() {
     async type(s, t) { this.appels.push(["type", s, t]); },
     async key(s, k) { this.appels.push(["key", s, k]); },
     async openUrl(s, u) { this.appels.push(["openUrl", s, u]); },
+    async reverse(s, dp, hp) { this.appels.push(["reverse", s, dp, hp]); },
   };
 }
 
@@ -122,5 +123,15 @@ describe("lecture locale", () => {
     const appel = fakeAdb.appels.at(-1);
     expect(appel[0]).toBe("openUrl");
     expect(appel[2]).toMatch(/^http:\/\/192\.168\.1\.50:8090\/play\//);
+  });
+
+  it("passe par adb reverse (127.0.0.1) par défaut, sans lanHost", async () => {
+    writeFileSync(join(dossier, "film.mp4"), "x");
+    await request(app).post(`/api/connect?token=${config.token}`).send({ address: "192.168.1.42:5555" }).expect(200);
+    await request(app).post(`/api/play?token=${config.token}`).send({ file: "film.mp4" }).expect(200);
+    expect(fakeAdb.appels).toContainEqual(["reverse", "192.168.1.42:5555", 8090, 8090]);
+    const appel = fakeAdb.appels.at(-1);
+    expect(appel[0]).toBe("openUrl");
+    expect(appel[2]).toMatch(/^http:\/\/127\.0\.0\.1:8090\/play\//);
   });
 });

@@ -50,5 +50,18 @@ export function creerClientAdb(cheminAdb, exec = execFileAsync) {
         `am start -a android.intent.action.VIEW -d ${quoterShell(url)}`,
       ]);
     },
+    // Redirection inverse : le port `devicePort` de la TV est renvoyé vers
+    // `hostPort` sur ce PC, À TRAVERS le canal adb déjà établi. Le trafic
+    // n'est donc jamais une connexion entrante : aucun pare-feu (Windows,
+    // McAfee, Bitdefender...) ne peut le bloquer.
+    async reverse(serial, devicePort, hostPort) {
+      await adb([
+        "-s", serial, "reverse",
+        `tcp:${Number(devicePort)}`, `tcp:${Number(hostPort)}`,
+      ]);
+    },
+    async reverseRemoveAll(serial) {
+      await adb(["-s", serial, "reverse", "--remove-all"]);
+    },
   };
 }

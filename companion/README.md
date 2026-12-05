@@ -9,8 +9,11 @@ et sert tes fichiers vidéo du PC à la TV.
 cd C:\dev\11_MyTvPlayer\MyTvPlayer_app\companion
 npm install
 npm run get-adb
-npm run firewall   # autorise la TV a joindre le PC (ouvre une invite UAC)
 ```
+
+`npm run firewall` n'est utile que pour **ouvrir l'interface depuis un téléphone** : la
+lecture des vidéos sur la TV passe par un tunnel adb et n'a pas besoin du pare-feu (voir
+plus bas).
 
 ## Utilisation
 
@@ -34,43 +37,56 @@ fait tourner le compagnon, et le chemin choisi est enregistré. Tu peux aussi co
 chemin à la main dans le champ de secours (utile si le compagnon ne tourne pas sous Windows),
 ou modifier `mediaDir` dans `config.json`.
 
-Ajoute `lanHost` pour forcer l'IP annoncée à la TV, par exemple :
+Ajoute `lanHost` pour forcer l'**accès direct** par le réseau (sans tunnel adb), par exemple :
 
 ```json
 { "lanHost": "192.168.1.20" }
 ```
 
+Utile seulement si le tunnel `adb reverse` rame sur de gros fichiers. Sinon laisse `lanHost`
+à `null` : la TV lit via le tunnel, sans se soucier des pare-feux.
+
+## Comment la TV lit tes fichiers (à savoir)
+
+Le compagnon ouvre les vidéos par un **tunnel adb** (`adb reverse`) : il renvoie le port
+8090 de la TV vers le PC *à travers la connexion adb déjà établie*. Le trafic n'est donc
+jamais une **connexion entrante** → **aucun pare-feu** (Windows, McAfee, Bitdefender…)
+ne peut le bloquer. C'est automatique : la TV lit sur `http://127.0.0.1:8090/...`.
+
+Si tu veux l'**accès direct** par le réseau à la place (par ex. si le tunnel rame sur de
+gros fichiers), mets `lanHost` = l'IP de ta carte Ethernet/Wi-Fi (voir « Configuration »).
+Dans ce mode, la TV se connecte **directement** au PC en entrant : il faut alors autoriser
+le port 8090 dans **tous** les pare-feux actifs du PC.
+
 ## Dépannage : « Ce site est inaccessible » sur la TV
 
-Quand la TV ouvre une vidéo, le compagnon lui annonce une adresse du type
-`http://<IP>:8090/play/...`. La TV doit ensuite **joindre le PC en entrant** sur ce port.
-Deux causes possibles :
+### Lecture d'une vidéo locale (mode par défaut : tunnel adb)
 
-### 1. Le pare-feu Windows bloque l'entrant (le plus fréquent)
+Il n'y a normalement rien à faire. Si l'écran de la TV reste noir / « inaccessible » :
 
-Le Wi-Fi est souvent classé « Réseau privé », alors que la règle créée automatiquement
-pour `node.exe` ne couvre que le profil « Public ». Résultat : la TV ne peut pas joindre
-le port 8090 et affiche « Ce site est inaccessible ». Indice : `adb` PC→TV fonctionne,
-mais TV→PC échoue (le navigateur de la TV ne charge rien).
+- Vérifie que la TV est bien **connectée** dans le compagnon (bouton « Connecter »).
+- Le tunnel est recréé à chaque lecture ; si la TV s'est déconnectée, reconnecte-la.
 
-Correctif, une seule fois (droits admin requis) :
+### Lecture locale en accès direct (`lanHost` défini) : le pare-feu du PC bloque l'entrant
 
-- double-clic sur `allow-firewall.bat`, **ou**
-- `npm run firewall` dans le dossier `companion`.
+Deux filtres peuvent bloquer la connexion TV → PC :
 
-Une invite UAC s'ouvre, puis une règle entrante « Autoriser » est ajoutée pour Node.js
-sur tous les profils (Domain/Private/Public).
+1. **Windows Defender** : la règle automatique de `node.exe` ne couvre souvent que le profil
+   « Public » alors que le Wi-Fi est « Privé ». Correctif, une fois, en administrateur :
+   double-clic sur `allow-firewall.bat` (ou `npm run firewall`).
+2. **Pare-feu tiers** (McAfee, Bitdefender, Avast, Norton…) : `allow-firewall.bat` n'agit
+   **pas** dessus. Il faut autoriser `node.exe` dans ce pare-feu tiers (ou le désinstaller).
+   C'est exactement le cas où le direct reste bloqué malgré la règle Windows — raison pour
+   laquelle le tunnel adb est le mode par défaut.
 
-### 2. Une mauvaise IP est annoncée
+Indice : `adb` PC→TV fonctionne, mais TV→PC échoue (le navigateur de la TV affiche
+« trop de temps à répondre »).
 
-Si l'IP annoncée est celle d'une carte **virtuelle** (Hyper-V, WSL, VirtualBox, VMware),
-la TV ne peut pas l'atteindre non plus.
+### Ouvrir l'interface depuis un téléphone
 
-- Au démarrage, le terminal affiche `IP annoncée à la TV : ...` et la liste des cartes
-  détectées (celles marquées `(virtuelle)` sont ignorées par défaut).
-- L'interface affiche aussi cette IP ; un avertissement rouge apparaît si c'est `127.0.0.1`.
-- Si l'IP choisie reste mauvaise, force-la avec `lanHost` (voir ci-dessus) : mets l'IPv4 de
-  ta carte **Ethernet/Wi-Fi** réelle, celle du même réseau que la TV (souvent `192.168.x.x`).
+L'interface `http://IP_PC:8090/?token=…` est servie par le PC. Depuis le **PC lui-même**,
+ça marche toujours. Depuis un **téléphone**, c'est une connexion entrante : le pare-feu du
+PC (Windows ou tiers) doit autoriser le port 8090 (`allow-firewall.bat` pour Windows).
 
 ## Limite connue
 

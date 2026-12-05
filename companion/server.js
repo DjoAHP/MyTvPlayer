@@ -96,6 +96,12 @@ export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clie
       config.tv.address = adresse.split(":")[0];
       config.tv.serial = cible.serial;
       sauver(config, cheminConfig);
+      // Met en place la redirection inverse (best-effort) pour la lecture locale.
+      try {
+        await client.reverse(cible.serial, config.port, config.port);
+      } catch {
+        // reverse indisponible : /api/play retombera sur l'IP LAN.
+      }
       res.json({ ok: true, serial: cible.serial });
     } catch (e) {
       res.status(502).json({ error: "Échec de connexion : " + e.message });
@@ -245,6 +251,21 @@ export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clie
     }
   });
 
+  // Hôte à annoncer à la TV pour lire un fichier.
+  // - `lanHost` configuré : accès direct à cette IP (choix explicite).
+  // - Sinon : tunnel `adb reverse` -> la TV lit sur 127.0.0.1 via le canal adb,
+  //   ce qui contourne tout pare-feu entrant. Repli sur l'IP LAN si le tunnel
+  //   échoue (adbd ancien, adb déconnecté...).
+  async function hotePourTv(client, serial) {
+    if (config.lanHost && String(config.lanHost).trim()) return String(config.lanHost).trim();
+    try {
+      await client.reverse(serial, config.port, config.port);
+      return "127.0.0.1";
+    } catch {
+      return detecterIpLocale({ tvAddress: config.tv.address });
+    }
+  }
+
   app.post("/api/play", auth, async (req, res) => {
     const client = exigerClient(res);
     if (!client) return;
@@ -252,7 +273,7 @@ export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clie
     if (!fichier) return res.status(400).json({ error: "Fichier requis." });
     try {
       const id = encoderId(fichier);
-      const hote = config.lanHost || detecterIpLocale({ tvAddress: config.tv.address });
+      const hote = await hotePourTv(client, session.serial);
       const url = `http://${hote}:${config.port}/play/${id}?token=${encodeURIComponent(config.token)}`;
       await client.openUrl(session.serial, url);
       res.json({ ok: true, url });
@@ -312,6 +333,11 @@ export function demarrer() {
         if (cible) {
           session.serial = cible.serial;
           session.connecte = true;
+          try {
+            await clientAdb.reverse(cible.serial, config.port, config.port);
+          } catch {
+            // reverse indisponible : la lecture utilisera l'IP LAN.
+          }
           console.log(`TV connectée : ${cible.serial}`);
         }
       } catch (e) {

@@ -63,4 +63,13 @@ describe("creerClientAdb", () => {
     const client = creerClientAdb("adb", exec);
     expect(await client.devices()).toEqual([{ serial: "1.2.3.4:5555", state: "device" }]);
   });
+
+  it("met en place une redirection inverse adb reverse", async () => {
+    const { exec, appels } = fauxExec();
+    const client = creerClientAdb("adb", exec);
+    await client.reverse("1.2.3.4:5555", 8090, 9000);
+    expect(appels.at(-1).args).toEqual([
+      "-s", "1.2.3.4:5555", "reverse", "tcp:8090", "tcp:9000",
+    ]);
+  });
 });
