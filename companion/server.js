@@ -1,12 +1,13 @@
 import express from "express";
-import { networkInterfaces } from "node:os";
-import { dirname, join } from "node:path";
+import { readdirSync, statSync } from "node:fs";
+import { networkInterfaces, homedir } from "node:os";
+import { dirname, join, isAbsolute } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chargerConfig, sauverConfig, CHEMIN_CONFIG_PAR_DEFAUT } from "./lib/config.js";
 import { verifierToken } from "./lib/auth.js";
 import { trouverAdb } from "./lib/adb-locate.js";
 import { creerClientAdb } from "./lib/adb.js";
-import { listerVideos, encoderId, resoudreCheminSur } from "./lib/media.js";
+import { listerVideos, encoderId, resoudreCheminSur, compterVideos } from "./lib/media.js";
 import { detecterIpLocale, listerIpv4, estVirtuelle, memeSousReseau } from "./lib/reseau.js";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
@@ -184,6 +185,54 @@ export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clie
     } catch (e) {
       res.status(500).json({ error: "Lecture du dossier impossible : " + e.message });
     }
+  });
+
+  app.get("/api/browse", auth, (req, res) => {
+    const brut = String(req.query.path || "").trim();
+    if (brut && !isAbsolute(brut)) {
+      return res.status(400).json({ error: "Chemin absolu requis." });
+    }
+    const cible = brut || config.mediaDir || homedir();
+    let stats;
+    try {
+      stats = statSync(cible);
+    } catch {
+      return res.status(404).json({ error: "Dossier introuvable." });
+    }
+    if (!stats.isDirectory()) {
+      return res.status(403).json({ error: "Ce n'est pas un dossier." });
+    }
+    let entrees;
+    try {
+      entrees = readdirSync(cible, { withFileTypes: true });
+    } catch (e) {
+      return res.status(403).json({ error: "Dossier illisible : " + e.message });
+    }
+    const dossiers = entrees
+      .filter((e) => e.isDirectory())
+      .map((e) => {
+        const chemin = join(cible, e.name);
+        return { nom: e.name, chemin, nbVideos: compterVideos(chemin) };
+      })
+      .sort((a, b) => a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" }));
+    const parent = dirname(cible);
+    res.json({ chemin: cible, parent: parent === cible ? null : parent, dossiers });
+  });
+
+  app.post("/api/settings", auth, (req, res) => {
+    const mediaDir = String(req.body.mediaDir || "").trim();
+    if (!mediaDir) return res.status(400).json({ error: "mediaDir requis." });
+    if (!isAbsolute(mediaDir)) return res.status(400).json({ error: "Chemin absolu requis." });
+    let stats;
+    try {
+      stats = statSync(mediaDir);
+    } catch {
+      return res.status(404).json({ error: "Dossier introuvable." });
+    }
+    if (!stats.isDirectory()) return res.status(403).json({ error: "Ce n'est pas un dossier." });
+    config.mediaDir = mediaDir;
+    sauver(config, cheminConfig);
+    res.json({ ok: true, mediaDir });
   });
 
   app.post("/api/play", auth, async (req, res) => {
