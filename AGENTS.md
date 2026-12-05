@@ -9,7 +9,7 @@ la TV. Usage local, à la maison, PC allumé.
 | Task | Command |
 |------|---------|
 | Lancer le compagnon (Windows) | `start.bat` (ou `npm start`) |
-| Créer le raccourci bureau | `scripts\creer-raccourci.bat` |
+| Créer/forcer le raccourci bureau | `scripts\creer-raccourci.bat` (sinon auto au 1er `start.bat`) |
 | Tests (vitest) | `npm test` |
 | Install adb (une fois) | `npm run get-adb` |
 | Règle pare-feu (mode lanHost / téléphone) | `allow-firewall.bat` |
@@ -58,10 +58,11 @@ les vidéos du PC à la TV.
   tunnel échoue ; `lanHost` dans `config.json` force l'accès direct.
 - **Appairage sans fil** (Fire OS 8 / Android 11+) via la page `/api/pair`.
 - **UI** : 3 colonnes sans scroll, thème glassmorphism, logo MyTvPlayer.
-- **Lancement confortable** : raccourci **MyTvPlayer** sur le bureau
-  (`scripts/creer-raccourci.ps1`, icône `assets/logo-mytvplayer.ico`) qui lance `start.bat` ;
-  au démarrage, le serveur **ouvre l'interface dans le navigateur** (`lib/navigateur.js`,
-  désactivable via `COMPANION_NO_OPEN=1`).
+- **Lancement confortable** : `start.bat` **crée automatiquement** le raccourci
+  **MyTvPlayer** sur le bureau au premier lancement (via `scripts/creer-raccourci.ps1
+  -SiAbsent` : ne le recrée que s'il manque ; icône `assets/logo-mytvplayer.ico`) ; le
+  raccourci relance `start.bat`. Au démarrage, le serveur **ouvre l'interface dans le
+  navigateur** (`lib/navigateur.js`, désactivable via `COMPANION_NO_OPEN=1`).
 
 Fichiers : `server.js` (routes), `lib/adb.js` (client adb), `lib/reseau.js` (détection IP),
 `lib/navigateur.js` (ouverture du navigateur), `lib/extraire.js` (extraction adb),

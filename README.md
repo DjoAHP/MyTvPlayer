@@ -31,7 +31,10 @@ ouvrir).
 2. Double-clique sur **`start.bat`**. Au premier lancement, il fait tout seul :
    - `npm install` (dépendances Node),
    - `npm run get-adb` (télécharge **adb / Android Platform Tools**),
+   - **crée le raccourci « MyTvPlayer » sur le bureau** (une seule fois),
    - démarre le serveur et **ouvre l'interface** dans le navigateur.
+
+C'est tout : une seule fois `start.bat`, et ensuite tu passes par l'icône du bureau.
 
 ## Utilisation quotidienne
 
@@ -48,7 +51,11 @@ Tu peux aussi ouvrir l'interface depuis un **téléphone** (même Wi-Fi) : elle 
 
 ## Raccourci sur le bureau
 
-Pour (re)créer le raccourci **MyTvPlayer** (icône du projet) : double-clic sur
+Le raccourci **MyTvPlayer** (icône du projet) est **créé automatiquement** au premier
+lancement de `start.bat` — tu n'as rien à faire. Il n'est réécrit que s'il **manque** :
+tes éventuels réglages du raccourci sont donc préservés.
+
+Pour le (re)créer **manuellement** (par exemple si tu l'as supprimé) : double-clic sur
 `scripts\creer-raccourci.bat`, ou en PowerShell depuis la racine :
 
 ```powershell
