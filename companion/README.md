@@ -1,7 +1,8 @@
-# Compagnon local (Lecteur TV)
+# Compagnon local MyTvPlayer
 
 Serveur local qui pilote la Fire TV en ADB (clavier distant, touches, ouverture d'URL)
-et sert tes fichiers vidéo du PC à la TV.
+et sert tes fichiers vidéo du PC à la TV. C'est l'**outil principal** à la maison (voir le
+`README.md` à la racine, « Quel outil utiliser ? »).
 
 ## Installation (Windows, une seule fois)
 
@@ -19,9 +20,28 @@ plus bas).
 
 1. Sur la Fire TV : Paramètres → Ma Fire TV → Options développeur → **Débogage ADB** (activé).
    Pour les modèles récents : activer aussi **Débogage réseau**.
-2. Lancer le compagnon : double-clic sur `start.bat` (ou `npm start`).
-3. Ouvrir l'URL affichée dans le terminal (`http://IP_PC:8090/?token=…`) sur ton PC ou ton téléphone.
-4. Relier la TV (bouton « Connecter »), puis utiliser clavier / touches / fichiers.
+2. Lancer le compagnon : double-clic sur le **raccourci « MyTvPlayer » du bureau** (ou
+   `start.bat`, ou `npm start`). L'**interface s'ouvre toute seule** dans ton navigateur —
+   plus besoin de copier l'URL du terminal.
+3. Relier la TV (bouton « Connecter »), puis utiliser clavier / touches / fichiers.
+
+Pour un lancement sans navigateur (rare), définis `COMPANION_NO_OPEN=1`.
+
+## Raccourci sur le bureau
+
+Le raccourci **MyTvPlayer** (bureau) lance `start.bat` avec le logo du projet comme icône.
+Pour le (re)créer — par exemple après un changement de logo ou une réinstallation :
+
+- **Double-clic sur `scripts\creer-raccourci.bat`**, ou
+- en PowerShell, depuis `companion\` :
+
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\creer-raccourci.ps1
+  ```
+
+L'icône Windows utilisée est `assets\logo-mytvplayer.ico` (générée depuis le logo SVG du
+projet). Le raccourci vit sur **ton** bureau et n'est pas versionné dans le dépôt ; le script,
+lui, l'est.
 
 ## Appairage (Fire OS 8 / Android 11+)
 

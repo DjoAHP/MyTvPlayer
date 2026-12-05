@@ -15,6 +15,7 @@ Voir le `README.md` (« Quel outil utiliser ? ») pour le comparatif détaillé.
 | Task | Command |
 |------|---------|
 | Lancer le compagnon (Windows) | `companion\start.bat` (ou `cd companion && npm start`) |
+| Créer le raccourci bureau | `companion\scripts\creer-raccourci.bat` |
 | Tests du compagnon (vitest) | `cd companion && npm test` |
 | Install adb (compagnon, une fois) | `cd companion && npm run get-adb` |
 | Local dev PWA (Netlify CLI) | `npx netlify dev` |
@@ -67,9 +68,14 @@ les vidéos du PC à la TV.
   tunnel échoue ; `lanHost` dans `config.json` force l'accès direct.
 - **Appairage sans fil** (Fire OS 8 / Android 11+) via la page `/api/pair`.
 - **UI** : 3 colonnes sans scroll, thème glassmorphism, logo MyTvPlayer.
+- **Lancement confortable** : raccourci **MyTvPlayer** sur le bureau (`scripts/creer-raccourci.ps1`,
+  icône `assets/logo-mytvplayer.ico`) qui lance `start.bat` ; au démarrage, le serveur **ouvre
+  l'interface dans le navigateur** (`lib/navigateur.js`, désactivable via `COMPANION_NO_OPEN=1`).
 
 Fichiers : `companion/server.js` (routes), `companion/lib/adb.js` (client adb),
-`companion/lib/reseau.js` (détection IP locale), `companion/public/` (interface).
+`companion/lib/reseau.js` (détection IP locale), `companion/lib/navigateur.js` (ouverture du
+navigateur), `companion/public/` (interface), `companion/scripts/creer-raccourci.ps1`
+(raccourci bureau), `companion/assets/logo-mytvplayer.ico` (icône Windows).
 
 ## Architecture
 
@@ -127,5 +133,8 @@ Elle couvre le client adb (dont `reverse`), la détection d'IP, l'API Express
 | `assets/` | Bannière et logo source pour le README |
 | `companion/server.js` | Compagnon : serveur Express (connexion TV, lecture, fichiers) |
 | `companion/lib/adb.js` | Compagnon : client adb (`reverse`, touches, clavier, ouverture d'URL) |
+| `companion/lib/navigateur.js` | Compagnon : ouvre l'interface dans le navigateur au démarrage |
 | `companion/lib/reseau.js` | Compagnon : détection de l'IP locale annoncée à la TV |
 | `companion/public/` | Compagnon : interface web (3 colonnes, glassmorphism) |
+| `companion/scripts/creer-raccourci.ps1` | Compagnon : crée le raccourci « MyTvPlayer » sur le bureau |
+| `companion/assets/logo-mytvplayer.ico` | Compagnon : icône Windows du raccourci |

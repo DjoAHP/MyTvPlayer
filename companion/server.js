@@ -10,6 +10,7 @@ import { creerClientAdb } from "./lib/adb.js";
 import { listerVideos, encoderId, resoudreCheminSur, compterVideos } from "./lib/media.js";
 import { detecterIpLocale, listerIpv4, estVirtuelle, memeSousReseau } from "./lib/reseau.js";
 import { choisirDossier as choisirDossierNatif, DialogueNonSupporte } from "./lib/dialogue.js";
+import { ouvrirNavigateur } from "./lib/navigateur.js";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 
@@ -324,7 +325,11 @@ export function demarrer() {
     const cartes = listerIpv4().map((c) => `${c.adresse}${estVirtuelle(c.nom, c.adresse) ? " (virtuelle)" : ""}`);
     console.log(`IP annoncée à la TV : ${ip}`);
     if (cartes.length) console.log(`Cartes réseau détectées : ${cartes.join(", ")}`);
-    console.log(`Ouvre : http://${ip}:${config.port}/?token=${config.token}`);
+    const url = `http://${ip}:${config.port}/?token=${config.token}`;
+    console.log(`Ouvre : ${url}`);
+    // Confort : ouvre l'interface dans le navigateur par défaut du PC.
+    // Désactivable avec COMPANION_NO_OPEN=1 (tests, CI, lancement silencieux).
+    ouvrirNavigateur(url);
     if (clientAdb && config.tv.address) {
       try {
         await clientAdb.connect(config.tv.serial || `${config.tv.address}:${config.tv.connectPort}`);
