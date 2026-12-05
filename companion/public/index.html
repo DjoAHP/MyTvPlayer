@@ -3,13 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#06090c">
   <title>Compagnon TV</title>
+  <link rel="icon" href="logo-mytvplayer.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
   <header class="entete">
-    <h1>Compagnon TV</h1>
+    <h1><img class="logo" src="logo-mytvplayer.svg" alt="" width="32" height="32"> Compagnon <span>TV</span></h1>
     <p id="message" class="message" aria-live="polite"></p>
   </header>
 
@@ -59,26 +63,26 @@
       <div class="bloc bloc-telecommande">
         <h2>Touches de la TV</h2>
         <div class="telecommande">
-          <div class="rangee">
-            <button data-key="HOME" class="rond">⌂<span>Accueil</span></button>
-            <button data-key="BACK" class="rond">↩<span>Retour</span></button>
-            <button data-key="MENU" class="rond">☰<span>Menu</span></button>
+          <div class="rangee petites">
+            <button data-key="HOME" class="touche">⌂<span>Accueil</span></button>
+            <button data-key="BACK" class="touche">↩<span>Retour</span></button>
+            <button data-key="MENU" class="touche">☰<span>Menu</span></button>
           </div>
-          <div class="croix">
-            <button data-key="DPAD_UP" class="rond haut">▲</button>
-            <button data-key="DPAD_LEFT" class="rond gauche">◀</button>
-            <button data-key="DPAD_CENTER" class="rond centre">OK</button>
-            <button data-key="DPAD_RIGHT" class="rond droite">▶</button>
-            <button data-key="DPAD_DOWN" class="rond bas">▼</button>
+          <div class="pad">
+            <button data-key="DPAD_UP" class="fleche haut" aria-label="Haut">▲</button>
+            <button data-key="DPAD_LEFT" class="fleche gauche" aria-label="Gauche">◀</button>
+            <button data-key="DPAD_CENTER" class="ok" aria-label="OK">OK</button>
+            <button data-key="DPAD_RIGHT" class="fleche droite" aria-label="Droite">▶</button>
+            <button data-key="DPAD_DOWN" class="fleche bas" aria-label="Bas">▼</button>
           </div>
           <div class="rangee">
-            <button data-key="MEDIA_REWIND" class="rond">⏪</button>
-            <button data-key="MEDIA_PLAY_PAUSE" class="rond">⏯</button>
-            <button data-key="MEDIA_FORWARD" class="rond">⏩</button>
+            <button data-key="MEDIA_REWIND" class="touche" aria-label="Reculer">⏪</button>
+            <button data-key="MEDIA_PLAY_PAUSE" class="touche" aria-label="Lecture / pause">⏯</button>
+            <button data-key="MEDIA_FORWARD" class="touche" aria-label="Avancer">⏩</button>
           </div>
           <div class="rangee vol">
-            <button data-key="VOLUME_DOWN" class="rond">🔉</button>
-            <button data-key="VOLUME_UP" class="rond">🔊</button>
+            <button data-key="VOLUME_DOWN" class="touche" aria-label="Baisser le volume">🔉</button>
+            <button data-key="VOLUME_UP" class="touche" aria-label="Monter le volume">🔊</button>
           </div>
         </div>
       </div>

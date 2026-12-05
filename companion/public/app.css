@@ -1,14 +1,67 @@
+/* ==================================================================== */
+/*  Compagnon TV — thème « verre » sombre, accent cyan pâle              */
+/* ==================================================================== */
+
+:root {
+  /* Fond & verre */
+  --bg:        #06090c;
+  --glass:     rgba(255, 255, 255, 0.045);
+  --glass-2:   rgba(255, 255, 255, 0.028);
+  --glass-hi:  rgba(255, 255, 255, 0.07);
+  --brd:       rgba(255, 255, 255, 0.09);
+  --brd-hi:    rgba(255, 255, 255, 0.16);
+
+  /* Texte */
+  --txt:       #e7eef1;
+  --txt-dim:   #93a4aa;
+  --txt-soft:  #b9c6cb;
+
+  /* Accent cyan pâle, volontairement désaturé */
+  --accent:        #8fd6dd;
+  --accent-soft:   #b3e8ee;
+  --accent-line:   rgba(143, 214, 221, 0.34);
+  --accent-fill:   rgba(143, 214, 221, 0.12);
+  --accent-glow:   rgba(126, 200, 216, 0.35);
+
+  /* États */
+  --ok:  #8fe0bd;
+  --ko:  #f0a3a3;
+
+  --radius: 18px;
+  --gap: 14px;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Outfit", var(--font-body);
+}
+
 * { box-sizing: border-box; }
 
 html, body { height: 100%; }
 body {
   margin: 0;
-  background: #0b0b0f;
-  color: #f2f2f2;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
   display: flex;
   flex-direction: column;
   overflow: hidden; /* pas de scroll de page : tout tient dans la fenêtre */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambiance : halos cyan très doux derrière le verre (c'est ce que le
+   backdrop-filter vient flouter). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(58% 52% at 12% -4%,  rgba(126, 214, 224, 0.13), transparent 70%),
+    radial-gradient(52% 58% at 104% 14%, rgba(86, 150, 186, 0.12),  transparent 72%),
+    radial-gradient(60% 60% at 50% 118%, rgba(120, 196, 214, 0.10), transparent 72%),
+    linear-gradient(180deg, #070b0f 0%, #05080b 100%);
 }
 
 /* ------------------------------------------------------------------ */
@@ -17,15 +70,40 @@ body {
 .entete {
   flex: none;
   display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding: 12px 18px 10px;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 20px 12px;
 }
-h1 { font-size: 1.25rem; margin: 0; }
-h2 { font-size: 1rem; margin: 0 0 10px; }
-.message { margin: 0; min-height: 1.2em; font-size: .9rem; }
-.message.ok { color: #4ade80; }
-.message.ko { color: #f87171; }
+h1 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: .02em;
+  margin: 0;
+  color: var(--txt-soft);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h1 .logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 3px 10px var(--accent-glow));
+}
+h1 span { color: var(--accent); font-weight: 400; }
+h2 {
+  font-family: var(--font-display);
+  font-size: .95rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+  margin: 0 0 12px;
+  color: var(--txt-dim);
+  text-transform: uppercase;
+}
+.message { margin: 0; min-height: 1.2em; font-size: .9rem; color: var(--txt-dim); }
+.message.ok { color: var(--ok); }
+.message.ko { color: var(--ko); }
 .cache { display: none !important; }
 
 /* ------------------------------------------------------------------ */
@@ -36,86 +114,231 @@ h2 { font-size: 1rem; margin: 0 0 10px; }
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 14px;
-  padding: 0 18px 18px;
+  gap: var(--gap);
+  padding: 0 20px 20px;
   overflow: hidden;
 }
 .colonne {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--gap);
   min-height: 0;
   overflow-y: auto; /* filet de sécurité : sur un écran normal, aucun scroll */
 }
 
 /* ------------------------------------------------------------------ */
-/* Blocs                                                              */
+/* Panneaux « verre »                                                  */
 /* ------------------------------------------------------------------ */
-.bloc {
-  background: #12121a;
-  border: 1px solid #23232f;
-  border-radius: 14px;
-  padding: 16px;
+.bloc, .statut {
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  border: 1px solid var(--brd);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 14px 34px rgba(0, 0, 0, 0.30);
 }
-.bloc h2 { display: block; }
-.statut { margin: 0; padding: 10px 14px; border-radius: 10px; background: #16161d; font-size: .95rem; }
-.statut.ok { color: #4ade80; }
-.statut.ko { color: #f87171; }
+.bloc { padding: 18px; }
 
-label { display: block; margin-bottom: 6px; opacity: .85; font-size: .9rem; }
+.statut {
+  margin: 0;
+  padding: 13px 16px;
+  font-size: .92rem;
+  font-weight: 600;
+  color: var(--txt-dim);
+}
+.statut.ok { color: var(--ok); }
+.statut.ko { color: var(--ko); }
+
+label { display: block; margin-bottom: 7px; font-size: .85rem; color: var(--txt-dim); }
+
 input, textarea {
-  width: 100%; padding: 11px; font-size: 1rem; background: #0b0b12;
-  color: #f2f2f2; border: 1px solid #333; border-radius: 10px; font-family: inherit;
+  width: 100%;
+  padding: 11px 13px;
+  font-family: inherit;
+  font-size: .95rem;
+  font-weight: 500;
+  color: var(--txt);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--brd);
+  border-radius: 12px;
+  transition: border-color .18s, background .18s, box-shadow .18s;
+}
+input::placeholder, textarea::placeholder { color: #63747a; }
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent-line);
+  background: rgba(0, 0, 0, 0.36);
+  box-shadow: 0 0 0 3px rgba(143, 214, 221, 0.10);
 }
 textarea { resize: vertical; }
-.ligne { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+
+.ligne { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
 .ligne input { flex: 1; min-width: 120px; }
-.sous-bloc { margin-top: 12px; border-top: 1px dashed #333; padding-top: 12px; }
-button { font-size: .95rem; padding: 11px 15px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
-.primaire { background: #3b82f6; color: #fff; }
-.secondaire { background: #27272f; color: #fff; }
-button:focus-visible { outline: none; border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
-button:disabled { opacity: .4; cursor: not-allowed; }
-.petit { font-size: .82rem; opacity: .7; margin: 6px 0 0; }
-.chemin { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; word-break: break-all; opacity: .85; margin: 0 0 10px; }
-.petit.alerte { color: #f87171; opacity: 1; }
+.sous-bloc { margin-top: 14px; border-top: 1px solid var(--brd); padding-top: 14px; }
 
 /* ------------------------------------------------------------------ */
-/* Colonne centrale : télécommande                                     */
+/* Boutons : verre discret, accent cyan pâle pour l'action principale  */
+/* ------------------------------------------------------------------ */
+button {
+  font-family: inherit;
+  font-size: .92rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--brd);
+  background: var(--glass-2);
+  color: var(--txt-soft);
+  cursor: pointer;
+  transition: background .18s, border-color .18s, color .18s,
+              transform .1s, box-shadow .18s;
+}
+button:hover { background: var(--glass-hi); border-color: var(--brd-hi); color: var(--txt); }
+button:active { transform: translateY(1px); }
+button:focus-visible {
+  outline: none;
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px rgba(143, 214, 221, 0.18);
+}
+button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+.primaire {
+  background: var(--accent-fill);
+  border-color: var(--accent-line);
+  color: var(--accent-soft);
+}
+.primaire:hover {
+  background: rgba(143, 214, 221, 0.19);
+  border-color: rgba(143, 214, 221, 0.52);
+  color: #d6f5f8;
+  box-shadow: 0 0 0 3px rgba(143, 214, 221, 0.08);
+}
+
+.petit { font-size: .82rem; font-weight: 500; opacity: .72; margin: 8px 0 0; }
+.chemin {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: .82rem;
+  word-break: break-all;
+  color: var(--accent-soft);
+  opacity: .85;
+  margin: 0 0 12px;
+}
+.petit.alerte { color: var(--ko); opacity: 1; }
+
+/* ------------------------------------------------------------------ */
+/* Colonne centrale : la télécommande                                  */
 /* ------------------------------------------------------------------ */
 .bloc-telecommande { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.bloc-telecommande h2 { text-align: center; }
 .telecommande {
-  --round: clamp(40px, 8.2vh, 92px);
+  --pad: clamp(132px, 25vh, 236px);
+  --touche: clamp(46px, 7.4vh, 64px);
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: clamp(10px, 1.9vh, 18px);
   width: 100%;
-  margin-top: auto;
-  margin-bottom: auto;
-  padding: 4px 0;
 }
-.rangee { display: grid; grid-template-columns: repeat(3, var(--round)); gap: 10px; }
-.rangee.vol { grid-template-columns: repeat(2, var(--round)); }
-.croix {
+.rangee {
   display: grid;
-  grid-template-columns: repeat(3, var(--round));
-  grid-template-rows: repeat(3, var(--round));
+  grid-template-columns: repeat(3, var(--touche));
   gap: 10px;
+  justify-content: center;
 }
-.croix .haut { grid-column: 2; grid-row: 1; }
-.croix .gauche { grid-column: 1; grid-row: 2; }
-.croix .centre { grid-column: 2; grid-row: 2; }
-.croix .droite { grid-column: 3; grid-row: 2; }
-.croix .bas { grid-column: 2; grid-row: 3; }
-.rond {
-  width: var(--round); height: var(--round);
-  border-radius: 50%; background: #1d1d27; color: #fff;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-size: calc(var(--round) * .38); padding: 0; line-height: 1.05;
+.rangee.vol { grid-template-columns: repeat(2, var(--touche)); }
+
+/* Pavé directionnel circulaire ------------------------------------- */
+.pad {
+  position: relative;
+  width: var(--pad);
+  height: var(--pad);
+  border-radius: 50%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.07), transparent 62%),
+    rgba(9, 13, 17, 0.55);
+  border: 1px solid var(--brd);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -12px 26px rgba(0, 0, 0, 0.45),
+    0 16px 34px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
-.rond span { font-size: calc(var(--round) * .15); opacity: .8; white-space: nowrap; }
-.rond.centre { background: #3b82f6; font-weight: 700; font-size: calc(var(--round) * .26); }
+
+.fleche {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(226, 236, 239, 0.55);
+  font-size: calc(var(--pad) * 0.095);
+  line-height: 1;
+  cursor: pointer;
+  transition: color .16s, background .16s, transform .1s;
+}
+.fleche:hover { color: var(--accent-soft); background: rgba(255, 255, 255, 0.04); }
+.fleche:active { transform: scale(.86); color: var(--accent-soft); }
+.fleche.haut   { grid-area: 1 / 2; }
+.fleche.gauche { grid-area: 2 / 1; }
+.fleche.droite { grid-area: 2 / 3; }
+.fleche.bas    { grid-area: 3 / 2; }
+
+.ok {
+  grid-area: 2 / 2;
+  width: calc(var(--pad) * 0.32);
+  height: calc(var(--pad) * 0.32);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(180deg, #cdf3f6 0%, #8fd6dd 55%, #74c2d2 100%);
+  color: #062027;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(var(--pad) * 0.082);
+  letter-spacing: .04em;
+  box-shadow:
+    0 0 22px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transition: transform .1s, box-shadow .18s, filter .18s;
+}
+.ok:hover { filter: brightness(1.06); box-shadow: 0 0 28px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.8); }
+.ok:active { transform: scale(.92); }
+
+/* Touches secondaires rondes --------------------------------------- */
+.touche {
+  width: var(--touche);
+  height: var(--touche);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  border: 1px solid var(--brd);
+  background: var(--glass-2);
+  color: var(--txt-soft);
+  font-size: calc(var(--touche) * 0.36);
+  line-height: 1;
+}
+.touche span { font-size: clamp(.52rem, 1.05vh, .62rem); font-weight: 600; opacity: .58; letter-spacing: .01em; white-space: nowrap; }
+.touche:hover {
+  background: var(--accent-fill);
+  border-color: var(--accent-line);
+  color: var(--accent-soft);
+}
+.touche:hover span { opacity: .9; }
+.touche:active { transform: scale(.92); }
 
 /* ------------------------------------------------------------------ */
 /* Colonne de droite : dossier + fichiers (liste scrollable dessous)   */
@@ -125,17 +348,40 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .ligne-tete p { flex: 1; margin: 0; }
 .ligne-tete button { flex: none; }
 .fichiers {
-  list-style: none; padding: 0; margin: 12px 0 0;
-  flex: 1; min-height: 0; overflow-y: auto;
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .fichiers li { margin-bottom: 8px; }
-.fichiers button { width: 100%; text-align: left; background: #1d1d27; color: #fff; }
-.fichiers button:hover { background: #262634; }
+.fichiers button {
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: var(--glass-2);
+  color: var(--txt-soft);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fichiers button:hover {
+  background: var(--accent-fill);
+  border-color: var(--accent-line);
+  color: var(--accent-soft);
+}
 
-/* Barre de défilement discrète */
-.colonne::-webkit-scrollbar, .fichiers::-webkit-scrollbar { width: 10px; }
+/* Barres de défilement discrètes */
+.colonne::-webkit-scrollbar, .fichiers::-webkit-scrollbar { width: 9px; }
 .colonne::-webkit-scrollbar-thumb, .fichiers::-webkit-scrollbar-thumb {
-  background: #2a2a38; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 8px;
+}
+.colonne::-webkit-scrollbar-thumb:hover, .fichiers::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.18);
 }
 
 /* ------------------------------------------------------------------ */
@@ -143,10 +389,10 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 /* ------------------------------------------------------------------ */
 @media (max-width: 1000px) {
   body { overflow: auto; }
-  .entete { flex-direction: column; align-items: flex-start; gap: 4px; padding-bottom: 12px; }
-  .grille { display: flex; flex-direction: column; overflow: visible; padding-bottom: 24px; }
+  .entete { flex-direction: column; align-items: flex-start; gap: 5px; padding-bottom: 14px; }
+  .grille { display: flex; flex-direction: column; overflow: visible; padding-bottom: 26px; }
   .colonne { overflow: visible; }
-  .telecommande { --round: clamp(46px, 15vw, 84px); margin-top: 4px; margin-bottom: 4px; }
+  .telecommande { --pad: clamp(150px, 46vw, 220px); --touche: clamp(52px, 15vw, 66px); flex: none; padding: 6px 0; }
   .bloc-fichiers { flex: none; }
-  .fichiers { max-height: 45vh; }
+  .fichiers { max-height: 46vh; }
 }

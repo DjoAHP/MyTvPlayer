@@ -11,6 +11,7 @@ const APP_SHELL = [
   "/remote.js",
   "/manifest.webmanifest",
   "/icon.svg",
+  "/logo-mytvplayer.svg",
 ];
 
 self.addEventListener("install", (e) => {

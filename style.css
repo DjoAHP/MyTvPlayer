@@ -44,6 +44,12 @@ body.tv { overflow: hidden; background: #000; }
 }
 .centre h1 { font-size: 3rem; margin: 0 0 8px; }
 .centre p { font-size: 1.5rem; margin: 4px 0; }
+.logo-tv {
+  width: clamp(88px, 13vh, 140px);
+  height: auto;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 8px 28px rgba(111, 196, 238, 0.4));
+}
 .petit { font-size: 1rem !important; opacity: .7; }
 
 .gros {
@@ -209,7 +215,8 @@ body.tv #lire {
   margin: 0 auto;
   padding: 24px 16px;
 }
-.carte h1 { margin-top: 0; }
+.carte h1 { margin-top: 0; display: flex; align-items: center; gap: 10px; }
+.logo-remote { width: 40px; height: 40px; flex: none; }
 label { display: block; margin: 16px 0 6px; opacity: .85; }
 
 input, textarea {
