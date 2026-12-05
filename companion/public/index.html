@@ -77,11 +77,12 @@
     <section class="bloc">
       <h2>Dossier des vidéos</h2>
       <p id="chemin-dossier" class="chemin"></p>
+      <button id="choisir-dossier-natif" class="primaire">📁 Choisir un dossier…</button>
       <div class="ligne">
-        <button id="dossier-parent" class="secondaire">⬆ Dossier parent</button>
-        <button id="choisir-dossier" class="primaire">Choisir ce dossier</button>
+        <input id="chemin-manuel" type="text" placeholder="Ou colle un chemin, ex. D:\Vidéos">
+        <button id="enregistrer-chemin" class="secondaire">Enregistrer ce chemin</button>
       </div>
-      <ul id="sous-dossiers" class="fichiers"></ul>
+      <p class="petit">Le sélecteur s'ouvre sur le PC qui fait tourner le compagnon.</p>
     </section>
 
     <section class="bloc">

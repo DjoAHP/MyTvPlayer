@@ -9,6 +9,7 @@ import { trouverAdb } from "./lib/adb-locate.js";
 import { creerClientAdb } from "./lib/adb.js";
 import { listerVideos, encoderId, resoudreCheminSur, compterVideos } from "./lib/media.js";
 import { detecterIpLocale, listerIpv4, estVirtuelle, memeSousReseau } from "./lib/reseau.js";
+import { choisirDossier as choisirDossierNatif, DialogueNonSupporte } from "./lib/dialogue.js";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 
@@ -20,7 +21,7 @@ export const TOUCHES = new Map([
   ["MEDIA_REWIND", 89], ["MEDIA_FORWARD", 90], ["VOLUME_UP", 24], ["VOLUME_DOWN", 25],
 ]);
 
-export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clientAdb = null, sauver = sauverConfig }) {
+export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clientAdb = null, choisirDossier = choisirDossierNatif, sauver = sauverConfig }) {
   const app = express();
   const session = { serial: config.tv.serial || null, connecte: false };
 
@@ -209,8 +210,9 @@ export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clie
     res.json({ chemin: cible, parent: parent === cible ? null : parent, dossiers });
   });
 
-  app.post("/api/settings", auth, (req, res) => {
-    const mediaDir = String(req.body.mediaDir || "").trim();
+  // Valide un dossier puis l'enregistre comme dossier média. Réponse JSON adaptée.
+  function appliquerMediaDir(res, valeur) {
+    const mediaDir = String(valeur || "").trim();
     if (!mediaDir) return res.status(400).json({ error: "mediaDir requis." });
     if (!isAbsolute(mediaDir)) return res.status(400).json({ error: "Chemin absolu requis." });
     let stats;
@@ -222,7 +224,25 @@ export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clie
     if (!stats.isDirectory()) return res.status(403).json({ error: "Ce n'est pas un dossier." });
     config.mediaDir = mediaDir;
     sauver(config, cheminConfig);
-    res.json({ ok: true, mediaDir });
+    return res.json({ ok: true, mediaDir });
+  }
+
+  app.post("/api/settings", auth, (req, res) => {
+    appliquerMediaDir(res, req.body.mediaDir);
+  });
+
+  // Ouvre le sélecteur de dossier natif (Windows) et enregistre le choix.
+  app.post("/api/pick-folder", auth, async (req, res) => {
+    try {
+      const choix = await choisirDossier({ depart: config.mediaDir || "" });
+      if (!choix || choix.cancelled) return res.json({ cancelled: true });
+      return appliquerMediaDir(res, choix.mediaDir);
+    } catch (e) {
+      if (e instanceof DialogueNonSupporte || e.name === "DialogueNonSupporte") {
+        return res.status(501).json({ error: e.message });
+      }
+      return res.status(500).json({ error: "Échec du sélecteur de dossier : " + e.message });
+    }
   });
 
   app.post("/api/play", auth, async (req, res) => {

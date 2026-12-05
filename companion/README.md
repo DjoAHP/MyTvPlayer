@@ -27,8 +27,11 @@ Recopier le port et le code dans le compagnon (bouton « Appairer »).
 ## Configuration
 
 Le fichier `config.json` (créé au premier lancement) contient le token, l'adresse de la TV
-et le dossier média. Tu peux changer le dossier des vidéos directement dans l'interface
-(section « Dossier des vidéos »), ou à la main via `mediaDir`.
+et le dossier média. Pour choisir ce dossier, clique sur « 📁 Choisir un dossier… » dans la
+section « Dossier des vidéos » : la fenêtre de sélection Windows s'ouvre **sur le PC** qui
+fait tourner le compagnon, et le chemin choisi est enregistré. Tu peux aussi coller un
+chemin à la main dans le champ de secours (utile si le compagnon ne tourne pas sous Windows),
+ou modifier `mediaDir` dans `config.json`.
 
 Ajoute `lanHost` pour forcer l'IP annoncée à la TV, par exemple :
 
