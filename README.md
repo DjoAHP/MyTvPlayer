@@ -102,6 +102,53 @@ quand le PC n'est pas allumé, ou depuis l'extérieur.
 
 Tu peux aussi ouvrir l'interface depuis un **téléphone** (même Wi-Fi) : elle est responsive.
 
+## Installer sur un autre ordinateur
+
+Le compagnon est portable : sur un autre PC, il n'y a **rien à configurer à part Node.js** —
+pas besoin de créer de bases, de comptes ou de réglages manuels. `start.bat` fait le reste.
+
+**Prérequis (sur le nouveau PC) :**
+
+- **Windows 10/11** (le compagnon pilote ADB et le sélecteur de dossier est natif Windows).
+- **Node.js 20 ou plus** : télécharge le MSI « LTS » sur <https://nodejs.org> et installe-le
+  (coche bien la case d'ajout au `PATH`). Vérifie ensuite dans un terminal : `node -v`.
+- Le **projet** lui-même : soit `git clone https://github.com/DjoAHP/MyTvPlayer.git`, soit
+  « Code → Download ZIP » sur GitHub, puis décompresse le dossier.
+
+**Étapes :**
+
+1. Double-clique sur **`companion\start.bat`**. Au premier lancement, il fait tout :
+   - `npm install` (dépendances Node),
+   - `npm run get-adb` (télécharge automatiquement **adb / Android Platform Tools**),
+   - démarre le serveur et **ouvre l'interface** dans le navigateur.
+2. Sur la Fire TV : Paramètres → Ma Fire TV → Options développeur → **Débogage ADB** activé
+   (et **Débogage réseau** pour les modèles récents).
+3. Dans le compagnon, saisis l'**adresse IP de la TV** (visible sur la TV, Wi-Fi → Réseau)
+   et clique sur **« Connecter »**. Sur Fire OS 8 / Android 11+, utilise plutôt
+   **« Appairer (sans fil) »** avec le port et le code affichés par la TV.
+4. **Autorise la connexion sur la TV** : la première fois, elle affiche une demande du type
+   « *Autoriser le débogage ?* » → **Accepte** (coche « Toujours autoriser »).
+5. Colonne de droite : clique sur **« 📁 Choisir un dossier… »** (ou colle un chemin), puis
+   clique un fichier → **la vidéo joue sur la TV**.
+
+**Bon à savoir :**
+
+- `companion\config.json` et `companion\bin\` ne sont **pas** dans le dépôt : chaque PC a son
+  **propre fichier `config.json`** (avec un **token différent** et sa propre adresse de TV).
+  Tu reconnecteras donc la TV et rechoisiras le dossier sur le nouveau PC — c'est normal.
+- L'**URL d'interface change** d'un PC à l'autre (elle contient le token local). Utilise le
+  raccourci bureau ou l'ouverture automatique du navigateur, pas une URL recopiée.
+- Raccourci bureau : double-clic sur `companion\scripts\creer-raccourci.bat` (voir
+  `companion/README.md`).
+- **Pas de pare-feu à ouvrir** : la lecture passe par un tunnel `adb reverse`, donc aucun
+  port entrant n'est requis. (`allow-firewall.bat` sert seulement à ouvrir l'interface depuis
+  un autre appareil, ex. ton téléphone.)
+- L'autre PC doit être sur le **même réseau Wi-Fi/LAN** que la TV.
+- **PWA Netlify** : elle ne s'installe pas — ouvre simplement `https://TON-SITE.netlify.app/`
+  dans le navigateur du PC, rien à installer.
+- Le compagnon vise **Windows**. Sur macOS/Linux, Node.js fonctionne, mais il faut fournir
+  `adb` soi-même (le téléchargement automatique de `start.bat` est un binaire Windows).
+
 ## Structure du dépôt
 
 ```

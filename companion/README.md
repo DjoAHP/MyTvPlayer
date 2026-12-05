@@ -16,6 +16,9 @@ npm run get-adb
 lecture des vidéos sur la TV passe par un tunnel adb et n'a pas besoin du pare-feu (voir
 plus bas).
 
+> Pour (ré)installer le compagnon sur **un autre ordinateur**, voir la section
+> « Installer sur un autre ordinateur » du `README.md` à la racine du dépôt.
+
 ## Utilisation
 
 1. Sur la Fire TV : Paramètres → Ma Fire TV → Options développeur → **Débogage ADB** (activé).
