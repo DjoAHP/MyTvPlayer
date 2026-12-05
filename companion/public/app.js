@@ -38,6 +38,14 @@ async function rafraichirStatut() {
       : "⚠️ TV non connectée";
     statut.className = "statut " + (s.connected ? "ok" : "ko");
     $("dossier").textContent = "Dossier : " + s.mediaDir;
+    const ip = $("ip-tv");
+    if (ip) {
+      const mauvaise = s.lanIp && s.lanIp.startsWith("127.");
+      ip.textContent = mauvaise
+        ? `⚠️ IP annoncée à la TV : ${s.lanIp} (probablement inaccessible depuis la TV)`
+        : `IP annoncée à la TV : ${s.lanIp}`;
+      ip.className = "petit" + (mauvaise ? " alerte" : "");
+    }
   } catch (e) {
     statut.textContent = "❌ " + e.message;
     statut.className = "statut ko";

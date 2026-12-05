@@ -27,7 +27,26 @@ Recopier le port et le code dans le compagnon (bouton « Appairer »).
 ## Configuration
 
 Le fichier `config.json` (créé au premier lancement) contient le token, l'adresse de la TV
-et le dossier média. Modifie `mediaDir` pour pointer vers ton dossier de vidéos.
+et le dossier média. Tu peux changer le dossier des vidéos directement dans l'interface
+(section « Dossier des vidéos »), ou à la main via `mediaDir`.
+
+Ajoute `lanHost` pour forcer l'IP annoncée à la TV, par exemple :
+
+```json
+{ "lanHost": "192.168.1.20" }
+```
+
+## Dépannage : « Ce site est inaccessible » sur la TV
+
+Quand la TV ouvre une vidéo, le compagnon lui annonce une adresse du type
+`http://<IP>:8090/play/...`. Si cette IP est celle d'une carte **virtuelle** (Hyper-V, WSL,
+VirtualBox, VMware), la TV ne peut pas l'atteindre : elle affiche « Ce site est inaccessible ».
+
+- Au démarrage, le terminal affiche `IP annoncée à la TV : ...` et la liste des cartes
+  détectées (celles marquées `(virtuelle)` sont ignorées par défaut).
+- L'interface affiche aussi cette IP ; un avertissement rouge apparaît si c'est `127.0.0.1`.
+- Si l'IP choisie reste mauvaise, force-la avec `lanHost` (voir ci-dessus) : mets l'IPv4 de
+  ta carte **Ethernet/Wi-Fi** réelle, celle du même réseau que la TV (souvent `192.168.x.x`).
 
 ## Limite connue
 

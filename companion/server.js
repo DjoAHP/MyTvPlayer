@@ -1,6 +1,6 @@
 import express from "express";
 import { readdirSync, statSync } from "node:fs";
-import { networkInterfaces, homedir } from "node:os";
+import { homedir } from "node:os";
 import { dirname, join, isAbsolute } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chargerConfig, sauverConfig, CHEMIN_CONFIG_PAR_DEFAUT } from "./lib/config.js";
@@ -19,16 +19,6 @@ export const TOUCHES = new Map([
   ["DEL", 67], ["MENU", 82], ["MEDIA_PLAY_PAUSE", 85],
   ["MEDIA_REWIND", 89], ["MEDIA_FORWARD", 90], ["VOLUME_UP", 24], ["VOLUME_DOWN", 25],
 ]);
-
-export function ipLocale() {
-  const nets = networkInterfaces();
-  for (const nom of Object.keys(nets)) {
-    for (const net of nets[nom] || []) {
-      if (net.family === "IPv4" && !net.internal) return net.address;
-    }
-  }
-  return "127.0.0.1";
-}
 
 export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clientAdb = null, sauver = sauverConfig }) {
   const app = express();
