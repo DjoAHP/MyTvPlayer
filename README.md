@@ -6,6 +6,9 @@
   <img src="https://img.shields.io/github/package-json/v/DjoAHP/MyTvPlayer?label=version&color=688ED6" alt="Version" />
 </p>
 
+> Le badge lit la version de `package.json` **à la racine**. Le compagnon a sa **propre**
+> version (`companion/package.json`), indépendante.
+
 # MyTvPlayer
 
 Lire une vidéo sur la TV (Fire TV Cube) depuis le PC. Deux modes :
@@ -60,7 +63,7 @@ npm install
 npx netlify deploy --prod
 ```
 
-## Utilisation
+## Utilisation de la PWA (secours)
 
 1. Sur la TV : ouvrir `https://TON-SITE.netlify.app/`, choisir un code (ex : `djodjo-salon`).
 2. Sur le PC : ouvrir `https://TON-SITE.netlify.app/remote.html`, saisir le même code.
@@ -89,3 +92,29 @@ fichiers vidéo locaux. C'est ce que tu utilises dans 95 % des cas, PC allumé c
 
 Voir `companion/README.md`. La PWA Netlify reste disponible en secours pour envoyer un lien
 quand le PC n'est pas allumé, ou depuis l'extérieur.
+
+**Utilisation quotidienne :**
+
+1. **Double-clic sur `companion\start.bat`** (une fois par session PC).
+2. La page s'ouvre sur `http://IP_PC:8090/?token=…` → la TV est déjà connectée (sinon bouton
+   « Connecter »).
+3. Colonne de droite : choisis un dossier (mémorisé), clique un fichier → **il joue sur la TV**.
+
+Tu peux aussi ouvrir l'interface depuis un **téléphone** (même Wi-Fi) : elle est responsive.
+
+## Structure du dépôt
+
+```
+.
+├── index.html / remote.html / style.css / player.js / remote.js   # PWA (racine)
+├── sw.js / manifest.webmanifest / icon.svg / logo-mytvplayer.svg  # PWA (SW, manifest, logo)
+├── netlify/functions/lien.mjs                                     # relais API (Blobs)
+├── assets/                                                        # bannière + logo (README)
+└── companion/                                                     # compagnon local (Windows)
+    ├── start.bat                       # lancement (Windows)
+    ├── server.js                       # serveur Express
+    ├── lib/                            # adb.js, reseau.js
+    ├── public/                         # interface web (3 colonnes)
+    ├── test/                           # suite vitest (89 tests)
+    └── config.json                     # local, NON versionné (token, IP, dossier)
+```

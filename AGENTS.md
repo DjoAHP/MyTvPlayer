@@ -1,12 +1,25 @@
-# AGENTS.md — Lecteur TV
+# AGENTS.md — MyTvPlayer
+
+Ce dépôt contient **deux applications** qui lisent une vidéo sur la TV (Fire TV Cube) :
+
+- **Compagnon local** (`companion/`) — **outil principal, à la maison** : serveur Node lancé
+  par `start.bat`, il pilote la TV en **ADB** et lit les fichiers vidéo locaux du PC. Aucune
+  app à ouvrir sur la TV.
+- **PWA Netlify** (racine du dépôt) — **secours à distance** : relais de liens vidéo https
+  (TV ↔ PC) via Netlify Blobs, quand le PC n'est pas allumé ou depuis l'extérieur.
+
+Voir le `README.md` (« Quel outil utiliser ? ») pour le comparatif détaillé.
 
 ## Quick Reference
 
 | Task | Command |
 |------|---------|
-| Local dev (Netlify CLI) | `npx netlify dev` |
-| Deploy prod | `npx netlify deploy --prod` |
-| Install deps | `npm install` |
+| Lancer le compagnon (Windows) | `companion\start.bat` (ou `cd companion && npm start`) |
+| Tests du compagnon (vitest) | `cd companion && npm test` |
+| Install adb (compagnon, une fois) | `cd companion && npm run get-adb` |
+| Local dev PWA (Netlify CLI) | `npx netlify dev` |
+| Deploy PWA prod | `npx netlify deploy --prod` |
+| Install deps (PWA) | `npm install` |
 
 ## Workflow Git — une branche distante par modification
 
@@ -41,6 +54,23 @@ Pas de commit direct sur `main`. Chaque modification suit ce cycle :
 `companion/config.json` (token + IP de la TV), `companion/bin/` (adb),
 `node_modules/`, `.worktrees/`.
 
+## Compagnon local — l'outil principal
+
+Serveur Node **exécuté sur Windows** (pas dans WSL) qui pilote la Fire TV en ADB et sert
+les vidéos du PC à la TV.
+
+- **Sélection du dossier média** : sélecteur natif Windows (`/api/pick-folder`) avec champ
+  texte de secours.
+- **Lecture locale via tunnel `adb reverse`** (`lib/adb.js` → `reverse()`) : par défaut la
+  TV lit sur `http://127.0.0.1:8090/...` **à travers le canal adb**, donc **aucun pare-feu
+  entrant** (McAfee, Windows…) ne peut la bloquer. Repli automatique sur l'IP LAN si le
+  tunnel échoue ; `lanHost` dans `config.json` force l'accès direct.
+- **Appairage sans fil** (Fire OS 8 / Android 11+) via la page `/api/pair`.
+- **UI** : 3 colonnes sans scroll, thème glassmorphism, logo MyTvPlayer.
+
+Fichiers : `companion/server.js` (routes), `companion/lib/adb.js` (client adb),
+`companion/lib/reseau.js` (détection IP locale), `companion/public/` (interface).
+
 ## Architecture
 
 - **Static site** (no build step) — `index.html`, `remote.html`, `style.css`, `player.js`, `remote.js`, `sw.js`, `manifest.webmanifest`
@@ -66,11 +96,21 @@ Pas de commit direct sur `main`. Chaque modification suit ce cycle :
 
 ## Testing / Verification
 
-No formal test suite exists. Manual verification:
-1. `npx netlify dev` → open `http://localhost:8888/` (TV) and `http://localhost:8888/remote.html` (PC)
-2. Use same code on both, paste `.mp4` HTTPS link on PC → video plays on TV in ~2s
-3. Test rate-limiting: rapid requests → 429 response
-4. Test invalid codes → rejected client + server side
+**Compagnon local** — suite vitest (89 tests) :
+
+```bash
+cd companion && npm test     # vitest run
+```
+
+Elle couvre le client adb (dont `reverse`), la détection d'IP, l'API Express
+(`/api/connect`, `/api/pick-folder`, `/api/play`…) via supertest.
+
+**PWA (racine)** — pas de suite automatisée ; vérification manuelle :
+
+1. `npx netlify dev` → ouvrir `http://localhost:8888/` (TV) et `http://localhost:8888/remote.html` (PC)
+2. Même code des deux côtés, coller un lien `.mp4` https sur le PC → la vidéo démarre sur la TV en ~2 s
+3. Rate-limiting : requêtes rapides → réponse `429`
+4. Codes invalides → rejetés côté client **et** serveur
 
 ## Files to Know
 
@@ -82,3 +122,10 @@ No formal test suite exists. Manual verification:
 | `remote.js` | PC page: form validation, send/clear link |
 | `sw.js` | Service worker (stale-while-revalidate for app shell) |
 | `manifest.webmanifest` | PWA config (fullscreen, landscape, shortcuts) |
+| `logo-mytvplayer.svg` | Logo (dégradé) de la PWA et de son icône |
+| `icon.svg` | Icône PWA : logo sur fond sombre (favicon + install + raccourci) |
+| `assets/` | Bannière et logo source pour le README |
+| `companion/server.js` | Compagnon : serveur Express (connexion TV, lecture, fichiers) |
+| `companion/lib/adb.js` | Compagnon : client adb (`reverse`, touches, clavier, ouverture d'URL) |
+| `companion/lib/reseau.js` | Compagnon : détection de l'IP locale annoncée à la TV |
+| `companion/public/` | Compagnon : interface web (3 colonnes, glassmorphism) |
