@@ -1,4 +1,12 @@
-# Lecteur TV
+<p align="center">
+  <img src="assets/banner.webp" alt="MyTvPlayer — bannière"/>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/package-json/v/DjoAHP/MyTvPlayer?label=version&color=688ED6" alt="Version" />
+</p>
+
+# MyTvPlayer
 
 Petite PWA pour lire sur la TV (Fire TV Cube) un lien vidéo collé depuis le PC.
 

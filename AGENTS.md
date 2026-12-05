@@ -8,6 +8,39 @@
 | Deploy prod | `npx netlify deploy --prod` |
 | Install deps | `npm install` |
 
+## Workflow Git — une branche distante par modification
+
+Pas de commit direct sur `main`. Chaque modification suit ce cycle :
+
+1. **Partir à jour** depuis `main` :
+   ```bash
+   git switch main && git pull
+   ```
+2. **Créer une branche dédiée** — nommage : `feat/…` (nouveau), `fix/…`
+   (correctif), `chore/…` (maintenance), `docs/…`, `refactor/…` (minuscules,
+   tirets) :
+   ```bash
+   git switch -c feat/mon-sujet
+   ```
+3. **Committer**, puis **pousser la branche** sur GitHub :
+   ```bash
+   git add <fichiers> && git commit -m "…"
+   git push -u origin feat/mon-sujet
+   ```
+4. **Merger dans `main`** une fois la modification validée (tests verts) :
+   ```bash
+   git switch main && git merge --ff-only feat/mon-sujet && git push origin main
+   ```
+5. **Supprimer la branche** (locale + distante) :
+   ```bash
+   git branch -d feat/mon-sujet && git push origin --delete feat/mon-sujet
+   ```
+
+### À ne jamais committer (fichiers locaux, déjà dans `.gitignore`)
+
+`companion/config.json` (token + IP de la TV), `companion/bin/` (adb),
+`node_modules/`, `.worktrees/`.
+
 ## Architecture
 
 - **Static site** (no build step) — `index.html`, `remote.html`, `style.css`, `player.js`, `remote.js`, `sw.js`, `manifest.webmanifest`
