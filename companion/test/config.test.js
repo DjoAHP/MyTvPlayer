@@ -44,4 +44,8 @@ describe("valeursParDefaut", () => {
     expect(typeof valeursParDefaut().mediaDir).toBe("string");
     expect(valeursParDefaut().mediaDir.length).toBeGreaterThan(0);
   });
+
+  it("expose lanHost par défaut à null", () => {
+    expect(valeursParDefaut().lanHost).toBeNull();
+  });
 });

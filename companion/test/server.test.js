@@ -112,3 +112,15 @@ describe("fichiers", () => {
     expect(r.headers["content-range"]).toBe("bytes 0-3/10");
   });
 });
+
+describe("lecture locale", () => {
+  it("construit l'URL média avec l'IP annoncée à la TV", async () => {
+    config.lanHost = "192.168.1.50";
+    writeFileSync(join(dossier, "film.mp4"), "x");
+    await request(app).post(`/api/connect?token=${config.token}`).send({ address: "192.168.1.42:5555" }).expect(200);
+    await request(app).post(`/api/play?token=${config.token}`).send({ file: "film.mp4" }).expect(200);
+    const appel = fakeAdb.appels.at(-1);
+    expect(appel[0]).toBe("openUrl");
+    expect(appel[2]).toMatch(/^http:\/\/192\.168\.1\.50:8090\/play\//);
+  });
+});

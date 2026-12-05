@@ -7,6 +7,7 @@ import { verifierToken } from "./lib/auth.js";
 import { trouverAdb } from "./lib/adb-locate.js";
 import { creerClientAdb } from "./lib/adb.js";
 import { listerVideos, encoderId, resoudreCheminSur } from "./lib/media.js";
+import { detecterIpLocale, listerIpv4, estVirtuelle, memeSousReseau } from "./lib/reseau.js";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 
@@ -67,12 +68,20 @@ export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clie
   }
 
   app.get("/api/status", auth, (req, res) => {
+    const candidats = listerIpv4().map((c) => ({
+      nom: c.nom,
+      adresse: c.adresse,
+      virtuel: estVirtuelle(c.nom, c.adresse),
+      sousReseauTv: config.tv.address ? memeSousReseau(c.adresse, config.tv.address) : false,
+    }));
     res.json({
       connected: session.connecte && Boolean(session.serial),
       serial: session.serial,
       tvAddress: config.tv.address,
       mediaDir: config.mediaDir,
       adbFound: Boolean(clientAdb),
+      lanIp: detecterIpLocale({ tvAddress: config.tv.address, lanHost: config.lanHost }),
+      ipCandidates: candidats,
     });
   });
 
@@ -184,7 +193,8 @@ export function creerApp({ config, cheminConfig = CHEMIN_CONFIG_PAR_DEFAUT, clie
     if (!fichier) return res.status(400).json({ error: "Fichier requis." });
     try {
       const id = encoderId(fichier);
-      const url = `http://${ipLocale()}:${config.port}/play/${id}?token=${encodeURIComponent(config.token)}`;
+      const hote = config.lanHost || detecterIpLocale({ tvAddress: config.tv.address });
+      const url = `http://${hote}:${config.port}/play/${id}?token=${encodeURIComponent(config.token)}`;
       await client.openUrl(session.serial, url);
       res.json({ ok: true, url });
     } catch (e) {
@@ -230,7 +240,11 @@ export function demarrer() {
   app.listen(config.port, "0.0.0.0", async () => {
     console.log("Compagnon Lecteur TV démarré.");
     if (!cheminAdb) console.log("adb introuvable — lance `npm run get-adb`.");
-    console.log(`Ouvre : http://${ipLocale()}:${config.port}/?token=${config.token}`);
+    const ip = config.lanHost || detecterIpLocale({ tvAddress: config.tv.address });
+    const cartes = listerIpv4().map((c) => `${c.adresse}${estVirtuelle(c.nom, c.adresse) ? " (virtuelle)" : ""}`);
+    console.log(`IP annoncée à la TV : ${ip}`);
+    if (cartes.length) console.log(`Cartes réseau détectées : ${cartes.join(", ")}`);
+    console.log(`Ouvre : http://${ip}:${config.port}/?token=${config.token}`);
     if (clientAdb && config.tv.address) {
       try {
         await clientAdb.connect(config.tv.serial || `${config.tv.address}:${config.tv.connectPort}`);

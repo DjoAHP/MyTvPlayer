@@ -13,6 +13,7 @@ export function valeursParDefaut() {
   return {
     token: genererToken(),
     port: 8090,
+    lanHost: null,
     mediaDir: join(homedir(), "Videos"),
     adbPath: null,
     tv: { address: null, connectPort: 5555, serial: null },
