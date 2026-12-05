@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
+import { join } from "node:path";
 import { candidatsAdb, trouverAdb } from "../lib/adb-locate.js";
+
+// Normalise les séparateurs : `join()` produit « \ » sous Windows et « / »
+// ailleurs. On compare donc toujours en « / ».
+const enSlash = (chemin) => chemin.replace(/\\/g, "/");
 
 describe("candidatsAdb", () => {
   it("place adbPath en premier quand fourni", () => {
@@ -8,8 +13,8 @@ describe("candidatsAdb", () => {
   });
 
   it("utilise adb.exe sous Windows et adb ailleurs", () => {
-    expect(candidatsAdb({ platform: "win32" }).some((c) => c.endsWith("adb.exe"))).toBe(true);
-    expect(candidatsAdb({ platform: "linux" }).some((c) => c.endsWith("/adb"))).toBe(true);
+    expect(candidatsAdb({ platform: "win32" }).some((c) => enSlash(c).endsWith("adb.exe"))).toBe(true);
+    expect(candidatsAdb({ platform: "linux" }).some((c) => enSlash(c).endsWith("/adb"))).toBe(true);
   });
 });
 
@@ -26,13 +31,15 @@ describe("trouverAdb", () => {
   });
 
   it("trouve adb dans le PATH", () => {
-    const existe = (c) => c === "C:/sdk/platform-tools/adb.exe";
+    // L'attendu suit la plateforme (join) : « C:\…\adb.exe » sous Windows.
+    const attendu = join("C:/sdk/platform-tools", "adb.exe");
+    const existe = (c) => c === attendu;
     const trouve = trouverAdb({
       platform: "win32",
       envPath: "C:/windows;C:/sdk/platform-tools",
       verifierExiste: existe,
     });
-    expect(trouve).toBe("C:/sdk/platform-tools/adb.exe");
+    expect(trouve).toBe(attendu);
   });
 
   it("renvoie null si rien n'existe", () => {
