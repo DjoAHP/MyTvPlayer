@@ -294,7 +294,9 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .fleche.droite { grid-area: 2 / 3; }
 .fleche.bas    { grid-area: 3 / 2; }
 
-.ok {
+/* Touche centrale du pave (classe dediee : ne pas nommer << ok >>, qui
+   entre en conflit avec les modificateurs d'etat .statut.ok / .message.ok) */
+.pad-ok {
   grid-area: 2 / 2;
   width: calc(var(--pad) * 0.32);
   height: calc(var(--pad) * 0.32);
@@ -311,8 +313,8 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
     inset 0 1px 0 rgba(255, 255, 255, 0.75);
   transition: transform .1s, box-shadow .18s, filter .18s;
 }
-.ok:hover { filter: brightness(1.06); box-shadow: 0 0 28px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.8); }
-.ok:active { transform: scale(.92); }
+.pad-ok:hover { filter: brightness(1.06); box-shadow: 0 0 28px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.8); }
+.pad-ok:active { transform: scale(.92); }
 
 /* Touches secondaires rondes --------------------------------------- */
 .touche {
