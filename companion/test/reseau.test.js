@@ -38,6 +38,10 @@ describe("memeSousReseau", () => {
     expect(memeSousReseau("192.168.1.50", "192.168.1.42")).toBe(true);
     expect(memeSousReseau("192.168.2.50", "192.168.1.42")).toBe(false);
   });
+  it("accepte une adresse TV suivie d'un port", () => {
+    expect(memeSousReseau("192.168.1.50", "192.168.1.42:5555")).toBe(true);
+    expect(memeSousReseau("192.168.2.50", "192.168.1.42:5555")).toBe(false);
+  });
 });
 
 describe("detecterIpLocale", () => {
@@ -46,6 +50,9 @@ describe("detecterIpLocale", () => {
   });
   it("choisit l'IP du même sous-réseau que la TV", () => {
     expect(detecterIpLocale({ tvAddress: "192.168.1.42", interfaces: INTERFACES })).toBe("192.168.1.50");
+  });
+  it("ignore le port de l'adresse TV pour trouver le même sous-réseau", () => {
+    expect(detecterIpLocale({ tvAddress: "192.168.1.42:5555", interfaces: INTERFACES })).toBe("192.168.1.50");
   });
   it("ignore les cartes virtuelles quand il n'y a pas de TV", () => {
     expect(detecterIpLocale({ interfaces: INTERFACES })).toBe("192.168.1.50");

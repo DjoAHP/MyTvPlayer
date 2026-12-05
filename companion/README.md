@@ -9,6 +9,7 @@ et sert tes fichiers vidéo du PC à la TV.
 cd C:\dev\11_MyTvPlayer\MyTvPlayer_app\companion
 npm install
 npm run get-adb
+npm run firewall   # autorise la TV a joindre le PC (ouvre une invite UAC)
 ```
 
 ## Utilisation
@@ -42,8 +43,28 @@ Ajoute `lanHost` pour forcer l'IP annoncée à la TV, par exemple :
 ## Dépannage : « Ce site est inaccessible » sur la TV
 
 Quand la TV ouvre une vidéo, le compagnon lui annonce une adresse du type
-`http://<IP>:8090/play/...`. Si cette IP est celle d'une carte **virtuelle** (Hyper-V, WSL,
-VirtualBox, VMware), la TV ne peut pas l'atteindre : elle affiche « Ce site est inaccessible ».
+`http://<IP>:8090/play/...`. La TV doit ensuite **joindre le PC en entrant** sur ce port.
+Deux causes possibles :
+
+### 1. Le pare-feu Windows bloque l'entrant (le plus fréquent)
+
+Le Wi-Fi est souvent classé « Réseau privé », alors que la règle créée automatiquement
+pour `node.exe` ne couvre que le profil « Public ». Résultat : la TV ne peut pas joindre
+le port 8090 et affiche « Ce site est inaccessible ». Indice : `adb` PC→TV fonctionne,
+mais TV→PC échoue (le navigateur de la TV ne charge rien).
+
+Correctif, une seule fois (droits admin requis) :
+
+- double-clic sur `allow-firewall.bat`, **ou**
+- `npm run firewall` dans le dossier `companion`.
+
+Une invite UAC s'ouvre, puis une règle entrante « Autoriser » est ajoutée pour Node.js
+sur tous les profils (Domain/Private/Public).
+
+### 2. Une mauvaise IP est annoncée
+
+Si l'IP annoncée est celle d'une carte **virtuelle** (Hyper-V, WSL, VirtualBox, VMware),
+la TV ne peut pas l'atteindre non plus.
 
 - Au démarrage, le terminal affiche `IP annoncée à la TV : ...` et la liste des cartes
   détectées (celles marquées `(virtuelle)` sont ignorées par défaut).

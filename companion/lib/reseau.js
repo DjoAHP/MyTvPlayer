@@ -40,10 +40,15 @@ export function listerIpv4(interfaces = networkInterfaces()) {
   return res;
 }
 
-// Vrai si deux IPv4 partagent le même /24.
+// Retire un éventuel suffixe ":port" (ex. "192.168.1.79:5555" -> "192.168.1.79").
+function sansPort(adresse) {
+  return String(adresse).trim().split(":")[0];
+}
+
+// Vrai si deux IPv4 partagent le même /24 (accepte une adresse suivie d'un ":port").
 export function memeSousReseau(ip, cible) {
-  const a = ipVersEntier(ip);
-  const b = ipVersEntier(cible);
+  const a = ipVersEntier(sansPort(ip));
+  const b = ipVersEntier(sansPort(cible));
   if (a === null || b === null) return false;
   return (a & 0xffffff00) === (b & 0xffffff00);
 }

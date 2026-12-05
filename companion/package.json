@@ -10,7 +10,8 @@
   "scripts": {
     "test": "vitest run",
     "start": "node server.js",
-    "get-adb": "node scripts/get-adb.mjs"
+    "get-adb": "node scripts/get-adb.mjs",
+    "firewall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/allow-firewall.ps1"
   },
   "keywords": [],
   "author": "",
