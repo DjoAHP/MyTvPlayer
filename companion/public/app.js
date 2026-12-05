@@ -122,10 +122,55 @@ async function chargerFichiers() {
 
 $("rafraichir").addEventListener("click", chargerFichiers);
 
+let cheminCourant = null;
+let parentCourant = null;
+
+async function ouvrirDossier(chemin) {
+  const liste = $("sous-dossiers");
+  if (liste) liste.innerHTML = "";
+  try {
+    const q = chemin ? "?path=" + encodeURIComponent(chemin) : "";
+    const r = await api("/api/browse" + q);
+    cheminCourant = r.chemin;
+    parentCourant = r.parent;
+    $("chemin-dossier").textContent = r.chemin;
+    $("dossier-parent").disabled = !r.parent;
+    for (const d of r.dossiers) {
+      const li = document.createElement("li");
+      const bouton = document.createElement("button");
+      const pluriel = d.nbVideos > 1 ? "s" : "";
+      bouton.textContent = `${d.nom}  (${d.nbVideos} vidéo${pluriel})`;
+      bouton.addEventListener("click", () => ouvrirDossier(d.chemin));
+      li.appendChild(bouton);
+      liste.appendChild(li);
+    }
+    if (r.dossiers.length === 0) dire("Aucun sous-dossier ici.", false);
+  } catch (e) {
+    dire(e.message, false);
+  }
+}
+
+$("dossier-parent").addEventListener("click", () => {
+  if (parentCourant) ouvrirDossier(parentCourant);
+});
+
+$("choisir-dossier").addEventListener("click", async () => {
+  if (!cheminCourant) return;
+  try {
+    await api("/api/settings", { method: "POST", body: JSON.stringify({ mediaDir: cheminCourant }) });
+    dire("Dossier enregistré : " + cheminCourant, true);
+    rafraichirStatut();
+    chargerFichiers();
+  } catch (e) {
+    dire(e.message, false);
+  }
+});
+
 if (!token) {
   statut.textContent = "❌ Token manquant. Rouvre l'URL affichée dans le terminal du compagnon.";
 } else {
   rafraichirStatut();
   chargerFichiers();
+  ouvrirDossier();
   setInterval(rafraichirStatut, 5000);
 }
