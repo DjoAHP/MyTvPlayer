@@ -8,93 +8,107 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <main class="carte">
+  <header class="entete">
     <h1>Compagnon TV</h1>
-    <p id="statut" class="statut">Chargement…</p>
-
-    <section class="bloc" id="bloc-connexion">
-      <h2>Connexion à la TV</h2>
-      <label for="adresse">Adresse IP de la Fire TV</label>
-      <input id="adresse" type="text" inputmode="decimal" placeholder="192.168.1.42">
-      <div class="ligne">
-        <button id="connecter" class="primaire">Connecter (port 5555)</button>
-        <button id="ouvrir-plan" class="secondaire">Appairer (sans fil)</button>
-      </div>
-      <div id="bloc-plan" class="sous-bloc cache">
-        <p class="petit">Sur la TV : Options développeur → Débogage sans fil → « Appairer avec un code ».</p>
-        <div class="ligne">
-          <input id="pairPort" type="text" inputmode="numeric" placeholder="port d'appairage">
-          <input id="pairCode" type="text" placeholder="code à 6 chiffres">
-        </div>
-        <button id="appairer" class="primaire">Appairer + connecter</button>
-      </div>
-    </section>
-
-    <section class="bloc">
-      <h2>Clavier</h2>
-      <textarea id="texte" rows="2" placeholder="Écris ici, puis clique sur Envoyer…"></textarea>
-      <div class="ligne">
-        <button id="envoyer-texte" class="primaire">Envoyer le texte</button>
-        <button id="backspace" class="secondaire">⌫ Retour arrière</button>
-      </div>
-    </section>
-
-    <section class="bloc">
-      <h2>Touches de la TV</h2>
-      <div class="telecommande">
-        <div class="rangee">
-          <button data-key="HOME" class="rond">⌂<span>Accueil</span></button>
-          <button data-key="BACK" class="rond">↩<span>Retour</span></button>
-          <button data-key="MENU" class="rond">☰<span>Menu</span></button>
-        </div>
-        <div class="croix">
-          <button data-key="DPAD_UP" class="rond haut">▲</button>
-          <button data-key="DPAD_LEFT" class="rond gauche">◀</button>
-          <button data-key="DPAD_CENTER" class="rond centre">OK</button>
-          <button data-key="DPAD_RIGHT" class="rond droite">▶</button>
-          <button data-key="DPAD_DOWN" class="rond bas">▼</button>
-        </div>
-        <div class="rangee">
-          <button data-key="MEDIA_REWIND" class="rond">⏪</button>
-          <button data-key="MEDIA_PLAY_PAUSE" class="rond">⏯</button>
-          <button data-key="MEDIA_FORWARD" class="rond">⏩</button>
-        </div>
-        <div class="rangee vol">
-          <button data-key="VOLUME_DOWN" class="rond">🔉</button>
-          <button data-key="VOLUME_UP" class="rond">🔊</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="bloc">
-      <h2>Ouvrir une URL sur la TV</h2>
-      <div class="ligne">
-        <input id="url" type="text" placeholder="https://exemple.com/video.mp4">
-        <button id="ouvrir-url" class="primaire">Ouvrir</button>
-      </div>
-    </section>
-
-    <section class="bloc">
-      <h2>Dossier des vidéos</h2>
-      <p id="chemin-dossier" class="chemin"></p>
-      <button id="choisir-dossier-natif" class="primaire">📁 Choisir un dossier…</button>
-      <div class="ligne">
-        <input id="chemin-manuel" type="text" placeholder="Ou colle un chemin, ex. D:\Vidéos">
-        <button id="enregistrer-chemin" class="secondaire">Enregistrer ce chemin</button>
-      </div>
-      <p class="petit">Le sélecteur s'ouvre sur le PC qui fait tourner le compagnon.</p>
-    </section>
-
-    <section class="bloc">
-      <h2>Fichiers locaux</h2>
-      <p id="dossier" class="petit"></p>
-      <p id="ip-tv" class="petit"></p>
-      <button id="rafraichir" class="secondaire">Rafraîchir la liste</button>
-      <ul id="fichiers" class="fichiers"></ul>
-    </section>
-
     <p id="message" class="message" aria-live="polite"></p>
+  </header>
+
+  <main class="grille">
+    <!-- Colonne 1 : champs de saisie et commandes ---------------------- -->
+    <section class="colonne" id="colonne-gauche">
+      <p id="statut" class="statut">Chargement…</p>
+
+      <div class="bloc" id="bloc-connexion">
+        <h2>Connexion à la TV</h2>
+        <label for="adresse">Adresse IP de la Fire TV</label>
+        <input id="adresse" type="text" inputmode="decimal" placeholder="192.168.1.42">
+        <div class="ligne">
+          <button id="connecter" class="primaire">Connecter (port 5555)</button>
+          <button id="ouvrir-plan" class="secondaire">Appairer (sans fil)</button>
+        </div>
+        <div id="bloc-plan" class="sous-bloc cache">
+          <p class="petit">Sur la TV : Options développeur → Débogage sans fil → « Appairer avec un code ».</p>
+          <div class="ligne">
+            <input id="pairPort" type="text" inputmode="numeric" placeholder="port d'appairage">
+            <input id="pairCode" type="text" placeholder="code à 6 chiffres">
+          </div>
+          <button id="appairer" class="primaire">Appairer + connecter</button>
+        </div>
+      </div>
+
+      <div class="bloc">
+        <h2>Ouvrir une URL sur la TV</h2>
+        <div class="ligne">
+          <input id="url" type="text" placeholder="https://exemple.com/video.mp4">
+          <button id="ouvrir-url" class="primaire">Ouvrir</button>
+        </div>
+      </div>
+
+      <div class="bloc bloc-clavier">
+        <h2>Clavier</h2>
+        <textarea id="texte" rows="2" placeholder="Écris ici, puis clique sur Envoyer…"></textarea>
+        <div class="ligne">
+          <button id="envoyer-texte" class="primaire">Envoyer le texte</button>
+          <button id="backspace" class="secondaire">⌫ Retour arrière</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Colonne 2 : télécommande --------------------------------------- -->
+    <section class="colonne" id="colonne-centre">
+      <div class="bloc bloc-telecommande">
+        <h2>Touches de la TV</h2>
+        <div class="telecommande">
+          <div class="rangee">
+            <button data-key="HOME" class="rond">⌂<span>Accueil</span></button>
+            <button data-key="BACK" class="rond">↩<span>Retour</span></button>
+            <button data-key="MENU" class="rond">☰<span>Menu</span></button>
+          </div>
+          <div class="croix">
+            <button data-key="DPAD_UP" class="rond haut">▲</button>
+            <button data-key="DPAD_LEFT" class="rond gauche">◀</button>
+            <button data-key="DPAD_CENTER" class="rond centre">OK</button>
+            <button data-key="DPAD_RIGHT" class="rond droite">▶</button>
+            <button data-key="DPAD_DOWN" class="rond bas">▼</button>
+          </div>
+          <div class="rangee">
+            <button data-key="MEDIA_REWIND" class="rond">⏪</button>
+            <button data-key="MEDIA_PLAY_PAUSE" class="rond">⏯</button>
+            <button data-key="MEDIA_FORWARD" class="rond">⏩</button>
+          </div>
+          <div class="rangee vol">
+            <button data-key="VOLUME_DOWN" class="rond">🔉</button>
+            <button data-key="VOLUME_UP" class="rond">🔊</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Colonne 3 : fichiers locaux ------------------------------------ -->
+    <section class="colonne" id="colonne-droite">
+      <div class="bloc">
+        <h2>Dossier des vidéos</h2>
+        <p id="chemin-dossier" class="chemin"></p>
+        <button id="choisir-dossier-natif" class="primaire">📁 Choisir un dossier…</button>
+        <div class="ligne">
+          <input id="chemin-manuel" type="text" placeholder="Ou colle un chemin, ex. D:\Vidéos">
+          <button id="enregistrer-chemin" class="secondaire">Enregistrer ce chemin</button>
+        </div>
+        <p class="petit">Le sélecteur s'ouvre sur le PC qui fait tourner le compagnon.</p>
+      </div>
+
+      <div class="bloc bloc-fichiers">
+        <h2>Fichiers locaux</h2>
+        <div class="ligne ligne-tete">
+          <p id="dossier" class="petit"></p>
+          <button id="rafraichir" class="secondaire">Rafraîchir la liste</button>
+        </div>
+        <p id="ip-tv" class="petit"></p>
+        <ul id="fichiers" class="fichiers"></ul>
+      </div>
+    </section>
   </main>
+
   <script src="app.js"></script>
 </body>
 </html>
