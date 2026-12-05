@@ -8,11 +8,42 @@
 
 # MyTvPlayer
 
-Petite PWA pour lire sur la TV (Fire TV Cube) un lien vidéo collé depuis le PC.
+Lire une vidéo sur la TV (Fire TV Cube) depuis le PC. Deux modes :
+
+- **Compagnon local** (`companion/`, lancé par `start.bat`) — **usage principal, chez toi** :
+  pilote la TV en ADB et lit tes fichiers vidéo locaux, sans rien ouvrir sur la TV.
+- **PWA Netlify** — **secours à distance** : envoie un lien https à la TV quand le PC n'est
+  pas allumé (voir « Quel outil utiliser ? » plus bas).
+
+Pages de la PWA :
 
 - `/` : page lecteur, à ouvrir sur la TV
 - `/remote.html` : page télécommande, à ouvrir sur le PC (ou le téléphone)
 - `/api/lien` : relais (Netlify Function + Blobs) entre les deux
+
+## Quel outil utiliser ?
+
+MyTvPlayer propose **deux façons** de lire une vidéo sur la TV. Dans **95 % des cas**
+(ton PC est allumé, tu es chez toi), c'est le **compagnon local** qu'il faut utiliser.
+
+| Situation | Compagnon local (`start.bat`) | PWA Netlify |
+|---|---|---|
+| Ton PC est allumé, chez toi | ✅ **outil principal** | possible |
+| Lire un fichier **du disque du PC** | ✅ | ❌ |
+| Clavier / touches / pilotage adb de la TV | ✅ | ❌ |
+| PC éteint, ou hors de chez toi (4G, hôtel…) | ❌ | ✅ |
+| Envoyer un **lien https en ligne** | ✅ (bouton « Ouvrir une URL ») | ✅ |
+
+**En résumé :**
+
+- **À la maison, PC allumé (cas normal)** → `start.bat`, choisis un dossier, clique un
+  fichier. **Rien à ouvrir sur la TV** : le compagnon pilote la TV en ADB et lit la vidéo
+  locale.
+- **PC éteint ou hors de chez toi** → la PWA Netlify (`/remote.html`), en secours, pour
+  envoyer un lien en ligne à la TV.
+
+Le compagnon local est donc l'**outil par défaut** ; les sections Netlify ci-dessous
+concernent uniquement le **mode secours à distance**.
 
 ## Déploiement sur Netlify
 
@@ -50,8 +81,11 @@ npx netlify deploy --prod
 - Les liens `.m3u8` (HLS) ne sont pas gérés dans cette version.
 - Le code sert de « mot de passe » : choisis-en un pas trop évident.
 
-## Compagnon local (optionnel, réseau maison)
+## Compagnon local (usage principal, à la maison)
 
-Un serveur local (`companion/`) permet de piloter la TV en ADB (clavier distant, touches,
-ouverture d'URL) et de lire tes fichiers vidéo locaux. Voir `companion/README.md`.
-L'application Netlify ci-dessus reste utilisable pour envoyer un lien depuis l'extérieur.
+Le serveur local `companion/` (lancé par un double-clic sur `start.bat`) est l'**outil
+principal** : il pilote la TV en ADB (clavier distant, touches, ouverture d'URL) et lit tes
+fichiers vidéo locaux. C'est ce que tu utilises dans 95 % des cas, PC allumé chez toi.
+
+Voir `companion/README.md`. La PWA Netlify reste disponible en secours pour envoyer un lien
+quand le PC n'est pas allumé, ou depuis l'extérieur.
