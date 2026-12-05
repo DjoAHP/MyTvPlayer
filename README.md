@@ -6,162 +6,125 @@
   <img src="https://img.shields.io/github/package-json/v/DjoAHP/MyTvPlayer?label=version&color=688ED6" alt="Version" />
 </p>
 
-> Le badge lit la version de `package.json` **à la racine**. Le compagnon a sa **propre**
-> version (`companion/package.json`), indépendante.
-
 # MyTvPlayer
 
-Lire une vidéo sur la TV (Fire TV Cube) depuis le PC. Deux modes :
+Pilote une **Fire TV** (Fire TV Cube) depuis ton PC : lis tes fichiers vidéo locaux sur la
+TV et contrôle la télécommande (touches, clavier, URL) — **sans rien installer sur la TV**.
 
-- **Compagnon local** (`companion/`, lancé par `start.bat`) — **usage principal, chez toi** :
-  pilote la TV en ADB et lit tes fichiers vidéo locaux, sans rien ouvrir sur la TV.
-- **PWA Netlify** — **secours à distance** : envoie un lien https à la TV quand le PC n'est
-  pas allumé (voir « Quel outil utiliser ? » plus bas).
+C'est une application **locale** : elle tourne sur ton PC Windows, à la maison. Le PC pilote
+la TV en **ADB** et lui sert les vidéos du disque, via un **tunnel adb** (aucun pare-feu à
+ouvrir).
 
-Pages de la PWA :
+## Prérequis
 
-- `/` : page lecteur, à ouvrir sur la TV
-- `/remote.html` : page télécommande, à ouvrir sur le PC (ou le téléphone)
-- `/api/lien` : relais (Netlify Function + Blobs) entre les deux
+- **Windows 10/11**.
+- **Node.js 20 ou plus** : MSI « LTS » sur <https://nodejs.org> (coche l'ajout au `PATH`).
+  Vérifie ensuite : `node -v`.
+- La **Fire TV** sur le **même réseau Wi-Fi/LAN**, avec le **débogage ADB** activé
+  (Paramètres → Ma Fire TV → Options développeur → *Débogage ADB*, et *Débogage réseau*
+  pour les modèles récents).
 
-## Quel outil utiliser ?
+## Installation (une seule fois)
 
-MyTvPlayer propose **deux façons** de lire une vidéo sur la TV. Dans **95 % des cas**
-(ton PC est allumé, tu es chez toi), c'est le **compagnon local** qu'il faut utiliser.
+1. Récupère le projet : `git clone https://github.com/DjoAHP/MyTvPlayer.git`, ou
+   « Code → Download ZIP » sur GitHub, puis décompresse.
+2. Double-clique sur **`start.bat`**. Au premier lancement, il fait tout seul :
+   - `npm install` (dépendances Node),
+   - `npm run get-adb` (télécharge **adb / Android Platform Tools**),
+   - démarre le serveur et **ouvre l'interface** dans le navigateur.
 
-| Situation | Compagnon local (`start.bat`) | PWA Netlify |
-|---|---|---|
-| Ton PC est allumé, chez toi | ✅ **outil principal** | possible |
-| Lire un fichier **du disque du PC** | ✅ | ❌ |
-| Clavier / touches / pilotage adb de la TV | ✅ | ❌ |
-| PC éteint, ou hors de chez toi (4G, hôtel…) | ❌ | ✅ |
-| Envoyer un **lien https en ligne** | ✅ (bouton « Ouvrir une URL ») | ✅ |
+## Utilisation quotidienne
 
-**En résumé :**
-
-- **À la maison, PC allumé (cas normal)** → `start.bat`, choisis un dossier, clique un
-  fichier. **Rien à ouvrir sur la TV** : le compagnon pilote la TV en ADB et lit la vidéo
-  locale.
-- **PC éteint ou hors de chez toi** → la PWA Netlify (`/remote.html`), en secours, pour
-  envoyer un lien en ligne à la TV.
-
-Le compagnon local est donc l'**outil par défaut** ; les sections Netlify ci-dessous
-concernent uniquement le **mode secours à distance**.
-
-## Déploiement sur Netlify
-
-Il faut déployer avec la fonction, donc **pas** de simple glisser-déposer du dossier :
-
-1. Mettre le projet sur GitHub, puis sur Netlify : Add new site > Import an existing project.
-2. Laisser les réglages par défaut (le fichier `netlify.toml` s'en occupe).
-3. Une fois déployé, ouvrir `https://TON-SITE.netlify.app/`.
-
-Autre option, avec la CLI :
-
-```
-npm install
-npx netlify deploy --prod
-```
-
-## Utilisation de la PWA (secours)
-
-1. Sur la TV : ouvrir `https://TON-SITE.netlify.app/`, choisir un code (ex : `djodjo-salon`).
-2. Sur le PC : ouvrir `https://TON-SITE.netlify.app/remote.html`, saisir le même code.
-3. Coller le lien `.mp4`, cliquer sur « Envoyer sur la TV ».
-4. La vidéo démarre sur la TV en 2 secondes environ.
-
-## Touches de la télécommande Fire TV
-
-- OK : lecture / pause
-- Droite / Gauche : +10 s / -10 s
-- Haut : plein écran
-
-## Limites à connaître
-
-- Le lien doit être en `https://`.
-- Certains sites bloquent la lecture hors de leur page (anti-hotlink) : ça ne marchera pas pour tous.
-- Un lien expiré donne une erreur : renvoyer un lien frais.
-- Les liens `.m3u8` (HLS) ne sont pas gérés dans cette version.
-- Le code sert de « mot de passe » : choisis-en un pas trop évident.
-
-## Compagnon local (usage principal, à la maison)
-
-Le serveur local `companion/` (lancé par un double-clic sur `start.bat`) est l'**outil
-principal** : il pilote la TV en ADB (clavier distant, touches, ouverture d'URL) et lit tes
-fichiers vidéo locaux. C'est ce que tu utilises dans 95 % des cas, PC allumé chez toi.
-
-Voir `companion/README.md`. La PWA Netlify reste disponible en secours pour envoyer un lien
-quand le PC n'est pas allumé, ou depuis l'extérieur.
-
-**Utilisation quotidienne :**
-
-1. **Double-clic sur `companion\start.bat`** (une fois par session PC).
-2. La page s'ouvre sur `http://IP_PC:8090/?token=…` → la TV est déjà connectée (sinon bouton
-   « Connecter »).
-3. Colonne de droite : choisis un dossier (mémorisé), clique un fichier → **il joue sur la TV**.
+1. **Double-clic sur le raccourci « MyTvPlayer » du bureau** (ou sur `start.bat`). L'interface
+   s'ouvre **toute seule** — pas besoin de copier une URL.
+2. Si la TV n'est pas déjà connectée : saisis son **adresse IP** et clique sur **« Connecter »**
+   (ou **« Appairer (sans fil) »** — voir plus bas).
+3. La **première fois**, la TV affiche une demande « *Autoriser le débogage ?* » :
+   **Accepte** (coche « Toujours autoriser »).
+4. Colonne de droite : clique **« 📁 Choisir un dossier… »** (ou colle un chemin), puis clique
+   un fichier → **la vidéo joue sur la TV**.
 
 Tu peux aussi ouvrir l'interface depuis un **téléphone** (même Wi-Fi) : elle est responsive.
 
-## Installer sur un autre ordinateur
+## Raccourci sur le bureau
 
-Le compagnon est portable : sur un autre PC, il n'y a **rien à configurer à part Node.js** —
-pas besoin de créer de bases, de comptes ou de réglages manuels. `start.bat` fait le reste.
+Pour (re)créer le raccourci **MyTvPlayer** (icône du projet) : double-clic sur
+`scripts\creer-raccourci.bat`, ou en PowerShell depuis la racine :
 
-**Prérequis (sur le nouveau PC) :**
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\creer-raccourci.ps1
+```
 
-- **Windows 10/11** (le compagnon pilote ADB et le sélecteur de dossier est natif Windows).
-- **Node.js 20 ou plus** : télécharge le MSI « LTS » sur <https://nodejs.org> et installe-le
-  (coche bien la case d'ajout au `PATH`). Vérifie ensuite dans un terminal : `node -v`.
-- Le **projet** lui-même : soit `git clone https://github.com/DjoAHP/MyTvPlayer.git`, soit
-  « Code → Download ZIP » sur GitHub, puis décompresse le dossier.
+L'icône utilisée est `assets\logo-mytvplayer.ico`.
 
-**Étapes :**
+## Configuration
 
-1. Double-clique sur **`companion\start.bat`**. Au premier lancement, il fait tout :
-   - `npm install` (dépendances Node),
-   - `npm run get-adb` (télécharge automatiquement **adb / Android Platform Tools**),
-   - démarre le serveur et **ouvre l'interface** dans le navigateur.
-2. Sur la Fire TV : Paramètres → Ma Fire TV → Options développeur → **Débogage ADB** activé
-   (et **Débogage réseau** pour les modèles récents).
-3. Dans le compagnon, saisis l'**adresse IP de la TV** (visible sur la TV, Wi-Fi → Réseau)
-   et clique sur **« Connecter »**. Sur Fire OS 8 / Android 11+, utilise plutôt
-   **« Appairer (sans fil) »** avec le port et le code affichés par la TV.
-4. **Autorise la connexion sur la TV** : la première fois, elle affiche une demande du type
-   « *Autoriser le débogage ?* » → **Accepte** (coche « Toujours autoriser »).
-5. Colonne de droite : clique sur **« 📁 Choisir un dossier… »** (ou colle un chemin), puis
-   clique un fichier → **la vidéo joue sur la TV**.
+Le fichier `config.json` (créé au premier lancement, **non versionné**) contient le token,
+l'adresse de la TV et le dossier média. Le plus simple : choisis le dossier via
+**« 📁 Choisir un dossier… »** (le sélecteur natif Windows s'ouvre **sur le PC**).
 
-**Bon à savoir :**
+Ajoute `lanHost` pour forcer l'**accès direct** par le réseau (sans tunnel adb) :
 
-- `companion\config.json` et `companion\bin\` ne sont **pas** dans le dépôt : chaque PC a son
-  **propre fichier `config.json`** (avec un **token différent** et sa propre adresse de TV).
-  Tu reconnecteras donc la TV et rechoisiras le dossier sur le nouveau PC — c'est normal.
-- L'**URL d'interface change** d'un PC à l'autre (elle contient le token local). Utilise le
-  raccourci bureau ou l'ouverture automatique du navigateur, pas une URL recopiée.
-- Raccourci bureau : double-clic sur `companion\scripts\creer-raccourci.bat` (voir
-  `companion/README.md`).
-- **Pas de pare-feu à ouvrir** : la lecture passe par un tunnel `adb reverse`, donc aucun
-  port entrant n'est requis. (`allow-firewall.bat` sert seulement à ouvrir l'interface depuis
-  un autre appareil, ex. ton téléphone.)
-- L'autre PC doit être sur le **même réseau Wi-Fi/LAN** que la TV.
-- **PWA Netlify** : elle ne s'installe pas — ouvre simplement `https://TON-SITE.netlify.app/`
-  dans le navigateur du PC, rien à installer.
-- Le compagnon vise **Windows**. Sur macOS/Linux, Node.js fonctionne, mais il faut fournir
-  `adb` soi-même (le téléchargement automatique de `start.bat` est un binaire Windows).
+```json
+{ "lanHost": "192.168.1.20" }
+```
+
+Utile seulement si le tunnel `adb reverse` rame sur de gros fichiers. Sinon laisse `lanHost`
+à `null`.
+
+## Comment la TV lit tes fichiers
+
+Le compagnon ouvre les vidéos par un **tunnel adb** (`adb reverse`) : il renvoie le port 8090
+de la TV vers le PC *à travers la connexion adb déjà établie*. Le trafic n'est donc jamais une
+**connexion entrante** → **aucun pare-feu** (Windows, McAfee, Bitdefender…) ne peut le bloquer.
+C'est automatique : la TV lit sur `http://127.0.0.1:8090/...`.
+
+Si tu veux l'**accès direct** par le réseau (par ex. si le tunnel rame), définis `lanHost`
+(voir « Configuration »). Dans ce mode, la TV entre directement dans le PC : il faut alors
+autoriser le port 8090 dans **tous** les pare-feux du PC (`allow-firewall.bat` pour Windows).
+
+## Appairage sans fil (Fire OS 8 / Android 11+)
+
+Sur la TV : Options développeur → **Débogage sans fil** → *Appairer avec un code*. Recopie le
+port et le code dans le compagnon (bouton « Appairer »), puis valide.
+
+## Touches de la télécommande Fire TV
+
+- **OK** : lecture / pause
+- **Droite / Gauche** : +10 s / −10 s
+- **Haut** : plein écran
+
+## Dépannage
+
+- **« Ce site est inaccessible » sur la TV** (mode tunnel) : vérifie que la TV est connectée
+  dans le compagnon. Le tunnel est recréé à chaque lecture.
+- **Accès direct (`lanHost`) bloqué** : c'est le pare-feu du PC. Correctif Windows une fois, en
+  administrateur : double-clic sur `allow-firewall.bat`. Un pare-feu **tiers** (McAfee…) doit
+  autoriser `node.exe` séparément — raison pour laquelle le tunnel adb est le mode par défaut.
+- **`get-adb` échoue** : relance `start.bat` (ou `npm run get-adb`) ; le script utilise le `tar`
+  de Windows, insensible à l'ordre du `PATH`.
+
+## Limites à connaître
+
+- L'application tourne **sur ton PC** : PC éteint = rien. Il faut être sur le **même réseau**
+  que la TV.
+- `input text` d'Android gère mal les accents : le texte ASCII est fiable, les accents sont
+  best-effort. Pour un site, préfère « Ouvrir une URL ».
+- Le compagnon vise **Windows**. Sur macOS/Linux, Node fonctionne mais `adb` doit être fourni
+  soi-même.
 
 ## Structure du dépôt
 
 ```
 .
-├── index.html / remote.html / style.css / player.js / remote.js   # PWA (racine)
-├── sw.js / manifest.webmanifest / icon.svg / logo-mytvplayer.svg  # PWA (SW, manifest, logo)
-├── netlify/functions/lien.mjs                                     # relais API (Blobs)
-├── assets/                                                        # bannière + logo (README)
-└── companion/                                                     # compagnon local (Windows)
-    ├── start.bat                       # lancement (Windows)
-    ├── server.js                       # serveur Express
-    ├── lib/                            # adb.js, reseau.js
-    ├── public/                         # interface web (3 colonnes)
-    ├── test/                           # suite vitest (89 tests)
-    └── config.json                     # local, NON versionné (token, IP, dossier)
+├── start.bat / allow-firewall.bat        # lancement (Windows)
+├── server.js                             # serveur Express (routes /api/*)
+├── lib/                                  # adb.js, reseau.js, media.js, navigateur.js…
+├── public/                               # interface web (index.html, app.js, app.css, logo)
+├── scripts/                              # get-adb.mjs, creer-raccourci.ps1, allow-firewall.ps1
+├── test/                                 # suite vitest (100 tests)
+├── assets/                               # bannière, logo (README) + icône .ico
+├── package.json / package-lock.json      # projet Node (express, vitest)
+├── config.json                           # local, NON versionné (token, IP TV, dossier)
+└── bin/                                  # local, NON versionné (adb téléchargé)
 ```

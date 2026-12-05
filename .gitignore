@@ -1,9 +1,9 @@
 # Dependencies
 node_modules/
 
-# Netlify
-.netlify/
-.netlify/state.json
+# Compagnon — fichiers locaux (jamais committés)
+config.json
+bin/
 
 # Environment
 .env
@@ -35,7 +35,5 @@ coverage/
 dist/
 build/
 
-# Compagnon
-companion/node_modules/
-companion/config.json
-companion/bin/
+# Worktrees / artefacts locaux
+.worktrees/
